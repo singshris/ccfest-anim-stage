@@ -1,415 +1,488 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>CC Fest — interactive monogram</title>
-    <meta name="description" content="Standalone demo of the CC Fest animated monogram: ten modes on one canvas.">
+    <meta
+      name="description"
+      content="Standalone demo of the CC Fest animated monogram: ten modes on one canvas."
+    />
 
     <!-- Same three sheets, same order, as the full site's <head>. -->
-    <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="animations.css">
-    <link rel="stylesheet" href="redesign.css">
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="animations.css" />
+    <link rel="stylesheet" href="redesign.css" />
 
     <!-- The site's base layout sets this before paint; animations.css gates
          its scroll-reveal rules on `.js` so content stays visible without it. -->
-    <script>document.documentElement.classList.add('js')</script>
+    <script>
+      document.documentElement.classList.add("js");
+    </script>
   </head>
   <body>
     <main id="main-content">
-<section
-    class="anim-stage"
-    aria-label="Ten years of creative coding"
-    data-mode="creativity"
-  >
-    <div class="stage-title" aria-label="10 Years">
-      <p>10 Years of</p>
-      <p id="labelRight" style="font-weight: 400">Curiosity</p>
-    </div>
-    <!-- Explainer for the selected mode. Copy lives in _data/mode_copy.json;
+      <section
+        class="anim-stage"
+        aria-label="Ten years of creative coding"
+        data-mode="creativity"
+      >
+        <div class="stage-title" aria-label="10 Years">
+          <p>10 Years of</p>
+          <p id="labelRight" style="font-weight: 400">Curiosity</p>
+        </div>
+        <!-- Explainer for the selected mode. Copy lives in _data/mode_copy.json;
          every mode's paragraph is rendered here at build time and
          animations.js just shows the one matching the current mode, so this
          needs no fetch at runtime (same as .stage-title's text). -->
-    <p class="stage-copy" id="stageCopy" aria-live="polite"><span
-        data-copy-mode="creativity"
-        class="is-active"
-        >One of the best questions to ask about the work one does. Does it make you feel creative? It&#39;s like making art, which can feel serious whereas creativity is about how you use interests, skills, to create, which is a lovely open-ended question. I am also fascinated by where creativity will lead you. For me wanting to be creative with code led to me to p5.js and Processing and it changed my life.</span
-      ><span
-        data-copy-mode="change"
-        class=""
-        >Change comes up in many ways. First that animation and interaction play big roles in what we make and share. Being able to show change with code feels so powerful. But I also think about how the community is evolving. When CC Fest started, getting everyone to code was a big push. Now it seems like AI is taking over but I have a feeling that while things change some values, creativity, community, will keep guided.</span
-      ><span
-        data-copy-mode="connection"
-        class=""
-        >Connection is probably the deepest goal of CC Fest, to form a community sure, but it get built through connection. Someone puts on a workshop, explains something well and you look at their portfolio and after the event, send them an email. One blessing about being in my position is making connections with folks all over the world but also seeing other folks connecting and spinning off their own projects.</span
-      ><span
-        data-copy-mode="celebration"
-        class=""
-        >Celebration is what makes CC Fest different from class and school. As much as we gather to learn we are also celebrating the work we do and the community we are a part of. Celebrating the people and the work is how we form a community that gives back to the people to sustain it. Keep celebrating.</span
-      ><span
-        data-copy-mode="collaboration"
-        class=""
-        >Collaboration is the fuel that propels us forward. Many of us put out events and workshops because we are inviting participation and collaboration. The drive pushes us to share our work, even when we are shy, so we can connect with others and create opportunities. CC Fest would not be possible without the collaboration of the many folks over the past 10 years.</span
-      ><span
-        data-copy-mode="creative-commons"
-        class=""
-        >Creative Commons is a guide for how we want to work to sustain a community. It is both: an acknowledgement that much of the work we do is dependent on the work of others and that we should share the work we do back to the community.</span
-      ><span
-        data-copy-mode="conversations"
-        class=""
-        >Conversations, especially those that are unscheduled, are such a benefit of coming to an event. While a little more challenging in virtual settings and events, I hope CC Fest leads to conversations with people that push you forward.</span
-      ><span
-        data-copy-mode="community"
-        class=""
-        >Community is none of us but all of us. Building and sustaining community is something the creative coding world does so well and we are happy to be a small part of it.</span
-      ><span
-        data-copy-mode="curiosity"
-        class=""
-        >Curiosity is about caring and loving yourself as a learner and a creator. Once you do that you can find ways into other people ideas and contributions. Being curious is a great way to keep cyncism and nihilism at bay.</span
-      ><span
-        data-copy-mode="coding"
-        class=""
-        >Code is still ultimately the mechanism for interacting and propelling the computer to do your bidding. Being able to find joy in what others think is joyless, putting effort where others won’t, is a worthy goal.</span
-      ></p>
+        <p class="stage-copy" id="stageCopy" aria-live="polite">
+          <span data-copy-mode="creativity" class="is-active"
+            >One of the best questions to ask about the work one does. Does it
+            make you feel creative? It&#39;s like making art, which can feel
+            serious whereas creativity is about how you use interests, skills,
+            to create, which is a lovely open-ended question. I am also
+            fascinated by where creativity will lead you. For me wanting to be
+            creative with code led to me to p5.js and Processing and it changed
+            my life.</span
+          ><span data-copy-mode="change" class=""
+            >Change comes up in many ways. First that animation and interaction
+            play big roles in what we make and share. Being able to show change
+            with code feels so powerful. But I also think about how the
+            community is evolving. When CC Fest started, getting everyone to
+            code was a big push. Now it seems like AI is taking over but I have
+            a feeling that while things change some values, creativity,
+            community, will keep guided.</span
+          ><span data-copy-mode="connection" class=""
+            >Connection is probably the deepest goal of CC Fest, to form a
+            community sure, but it get built through connection. Someone puts on
+            a workshop, explains something well and you look at their portfolio
+            and after the event, send them an email. One blessing about being in
+            my position is making connections with folks all over the world but
+            also seeing other folks connecting and spinning off their own
+            projects.</span
+          ><span data-copy-mode="celebration" class=""
+            >Celebration is what makes CC Fest different from class and school.
+            As much as we gather to learn we are also celebrating the work we do
+            and the community we are a part of. Celebrating the people and the
+            work is how we form a community that gives back to the people to
+            sustain it. Keep celebrating.</span
+          ><span data-copy-mode="collaboration" class=""
+            >Collaboration is the fuel that propels us forward. Many of us put
+            out events and workshops because we are inviting participation and
+            collaboration. The drive pushes us to share our work, even when we
+            are shy, so we can connect with others and create opportunities. CC
+            Fest would not be possible without the collaboration of the many
+            folks over the past 10 years.</span
+          ><span data-copy-mode="creative-commons" class=""
+            >Creative Commons is a guide for how we want to work to sustain a
+            community. It is both: an acknowledgement that much of the work we
+            do is dependent on the work of others and that we should share the
+            work we do back to the community.</span
+          ><span data-copy-mode="conversations" class=""
+            >Conversations, especially those that are unscheduled, are such a
+            benefit of coming to an event. While a little more challenging in
+            virtual settings and events, I hope CC Fest leads to conversations
+            with people that push you forward.</span
+          ><span data-copy-mode="community" class=""
+            >Community is none of us but all of us. Building and sustaining
+            community is something the creative coding world does so well and we
+            are happy to be a small part of it.</span
+          ><span data-copy-mode="curiosity" class=""
+            >Curiosity is about caring and loving yourself as a learner and a
+            creator. Once you do that you can find ways into other people ideas
+            and contributions. Being curious is a great way to keep cyncism and
+            nihilism at bay.</span
+          ><span data-copy-mode="coding" class=""
+            >Code is still ultimately the mechanism for interacting and
+            propelling the computer to do your bidding. Being able to find joy
+            in what others think is joyless, putting effort where others won’t,
+            is a worthy goal.</span
+          >
+        </p>
 
-    <div class="modes-list" role="tablist" aria-label="CC Fest monogram modes">
-      <p class="stage-intro">Ten ways to 'C'C. Pick one.</p>
-      <button class="mode-btn" role="tab" data-mode="creativity">
-        Creativity
-      </button>
-      <button class="mode-btn" role="tab" data-mode="change">Change</button>
-      <button class="mode-btn" role="tab" data-mode="connection">
-        Connection
-      </button>
-      <button class="mode-btn" role="tab" data-mode="celebration">
-        Celebration
-      </button>
-      <button class="mode-btn" role="tab" data-mode="collaboration">
-        Collaboration
-      </button>
-      <button class="mode-btn" role="tab" data-mode="creative-commons">
-        Creative Commons
-      </button>
-      <button class="mode-btn" role="tab" data-mode="conversations">
-        Conversations
-      </button>
-      <button class="mode-btn" role="tab" data-mode="community">
-        Community
-      </button>
-      <button class="mode-btn" role="tab" data-mode="curiosity">
-        Curiosity
-      </button>
-      <button class="mode-btn" role="tab" data-mode="coding">Coding</button>
-    </div>
-
-    <div class="anim-stage-main">
-      <div class="monogram-wrap" id="monogramWrap" data-mode="creativity">
-        <svg
-          class="cc-mono"
-          aria-hidden="true"
-          viewBox="0 0 1167 687"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
+        <div
+          class="modes-list"
+          role="tablist"
+          aria-label="CC Fest monogram modes"
         >
-          <defs id="ccDefs">
-            <symbol id="magnetSpark" viewBox="0 0 138 162">
-              <path
-                d="M0 79.3145C5.37102 79.4483 11.0077 79.3423 16.4027 79.336H44.4238L56.091 79.3596C57.4561 79.3655 62.4464 79.1603 63.3736 79.8265C62.1068 80.7337 59.92 81.9255 61.3775 83.6684C59.9013 84.3959 41.2796 84.1173 38.013 84.1157L0 84.125V79.3145Z"
-                fill="#FFEB73"
-              />
-              <path
-                d="M79.3574 78.3027C79.4385 78.5694 79.4936 79.0459 79.7606 79.1703C80.6964 79.606 132.47 79.3455 138 79.3158V84.0694C134.432 84.2087 130.82 84.1267 127.248 84.1391C111.405 84.1932 95.5036 83.9564 79.665 84.1685C79.6891 85.6498 79.7626 87.3973 79.6535 88.8538C79.3887 86.4949 79.4233 80.9489 79.3574 78.3027Z"
-                fill="#FFEB73"
-              />
-              <path
-                d="M63.3736 79.8248C64.0214 79.4121 65.4213 78.6476 66.096 78.3026C68.0246 77.3162 77.0766 70.7263 78.7725 71.6704C79.2959 72.629 79.3195 76.977 79.3576 78.3009C79.4235 80.9471 79.3889 86.4931 79.6537 88.852C79.6667 90.1057 79.8412 91.9183 78.4236 92.3594C76.7966 92.0947 63.7989 84.9669 61.3775 83.6667C59.92 81.9238 62.1068 80.732 63.3736 79.8248Z"
-                fill="#FFB43C"
-              />
-              <path
-                d="M0 66.0423C2.59239 65.1399 6.68413 62.2699 9.16831 60.8337C22.762 52.9747 37.6134 47.9244 53.3303 46.8267C55.6878 46.662 60.4265 46.1739 62.5705 46.6696C60.7789 48.1588 60.304 49.0703 62.3692 50.6799C61.4889 51.058 57.6481 51.1169 56.4377 51.1916C38.5079 52.2996 21.9994 58.0029 6.94561 67.7779C4.88014 69.1191 1.98307 70.3963 0 71.863V66.0423Z"
-                fill="#FFEB73"
-              />
-              <path
-                d="M79.373 45.7383C79.4541 45.9118 79.5703 46.2957 79.7611 46.3104C90.81 47.1612 101.945 48.3641 112.381 52.2942C118.334 54.5361 123.338 56.6831 128.889 59.8596C131.682 61.4581 134.964 63.9375 137.999 64.912V70.7607C134.383 68.7302 130.903 66.5253 127.305 64.4987C124.352 62.8357 120.501 60.6376 117.44 59.2972C113.593 58.0284 109.291 55.8035 105.412 54.833C97.4138 52.8315 87.8276 51.0497 79.6978 51.2926C79.7131 52.1529 79.831 55.9829 79.5847 56.5624C79.5132 55.9869 79.5438 53.8027 79.5369 53.1067C79.5361 50.6496 79.4815 48.1929 79.373 45.7383Z"
-                fill="#FFEB73"
-              />
-              <path
-                d="M62.5716 46.6705C65.2886 45.2863 76.8202 37.167 78.8197 38.4175C79.361 39.2555 79.3522 44.3782 79.3753 45.7376C79.4837 48.1922 79.5383 50.649 79.5391 53.106C79.5461 53.8021 79.5154 55.9863 79.5869 56.5618C79.4356 58.2532 79.3149 59.6462 77.2644 58.5662C72.3236 55.964 67.3233 53.2554 62.3703 50.6809C60.3051 49.0712 60.7801 48.1597 62.5716 46.6705Z"
-                fill="#FFB43C"
-              />
-              <path
-                d="M0 43.2214C0.884456 42.6247 6.30467 36.3864 7.69949 34.9978C15.8361 26.8971 24.3547 19.9248 34.8079 14.9825C39.671 12.9355 45.1829 11.0073 50.3095 9.80327C52.0848 9.38628 60.7712 8.45665 62.1316 8.97193C59.5538 11.1652 61.2923 11.2538 62.7951 12.8494C59.6129 14.0597 53.6989 13.8778 49.8311 14.8055C36.2849 18.0538 24.9378 25.6237 14.6942 34.8455C10.1836 39.0047 4.27576 45.6839 0 50.3626V43.2214Z"
-                fill="#FFEB73"
-              />
-              <path
-                d="M79.3828 7.59961C79.4753 8.07449 79.46 8.42787 79.7519 8.7379C102.524 10.0872 118.365 21.3612 133.274 37.7606C134.495 39.1032 136.557 42.2021 137.999 43.0587V50.4975C136.992 49.7962 134.664 46.7421 133.748 45.5783C130.001 40.7318 125.473 36.6924 121.193 32.3471C110.536 21.5292 95.0966 13.7907 79.6904 13.7325C79.7133 14.842 79.713 15.7362 79.6532 16.8429C79.4339 15.4248 79.4079 9.22903 79.3828 7.59961Z"
-                fill="#FFEB73"
-              />
-              <path
-                d="M62.1317 8.97243C65.2726 7.51405 68.9712 4.55718 72.1579 2.91847C75.0358 1.43842 75.4179 0.0383867 79.08 0C79.2528 2.42239 79.2937 5.15078 79.3836 7.59855C79.4086 9.22798 79.4346 15.4237 79.654 16.8419C79.6845 18.095 79.8437 20.2211 78.4689 20.7695C76.4526 20.5761 70.0836 16.6324 68.1049 15.616C66.6427 14.8646 64.2653 13.6678 62.7953 12.8499C61.2924 11.2543 59.554 11.1657 62.1317 8.97243Z"
-                fill="#FFB43C"
-              />
-              <path
-                d="M0 91.0117C2.1688 92.4481 4.50875 93.4326 6.65381 94.7761C13.1158 98.8222 19.5484 103.062 26.7507 105.684C28.6228 106.366 30.4746 107.369 32.4085 107.947C37.113 109.507 42.1748 110.666 47.0665 111.446C50.2732 111.979 53.4923 112.431 56.7214 112.802C57.8362 112.926 62.1749 113.123 62.9128 113.618C61.4153 114.68 60.2273 115.581 61.6945 117.367C60.5008 118.026 53.7793 117.212 52.1173 116.999C42.7764 115.791 33.4294 113.844 24.7824 110.022C21.0574 108.879 18.194 106.806 14.8557 105.057C9.83013 102.426 4.92456 99.2664 0 96.536V91.0117Z"
-                fill="#FFEB73"
-              />
-              <path
-                d="M79.375 111.768L79.6578 112.743C81.0981 113.028 87.1912 112.05 88.9753 111.79C96.7551 110.657 105.709 108.341 112.909 105.14C121.516 101.313 129.83 95.9817 138 91.2422V96.6906C134.784 98.2741 131.882 100.543 128.77 102.323C122.631 105.834 116.355 108.741 109.817 111.422C105.757 113.085 101.664 114.054 97.4363 115.166C91.6663 116.683 85.479 116.347 79.728 117.875C79.7222 119.235 79.7785 122.339 79.5362 123.504C79.4299 119.593 79.5364 115.804 79.375 111.768Z"
-                fill="#FFEB73"
-              />
-              <path
-                d="M62.9135 113.617C64.9273 112.653 66.5391 111.403 68.4601 110.272C71.238 108.639 74.0228 106.624 76.9579 105.313C77.3472 105.139 78.5779 105.077 79.0428 105.045C79.173 107.285 79.2841 109.526 79.376 111.767C79.5374 115.802 79.4309 119.592 79.5372 123.503C79.521 124.313 79.3902 125.689 78.6048 126.108C77.7332 126.141 63.1486 118.163 61.6951 117.366C60.2279 115.58 61.4159 114.679 62.9135 113.617Z"
-                fill="#FFB43C"
-              />
-              <path
-                d="M0 105.098C7.39637 112.475 13.4702 121.494 20.4441 129.325C22.1852 131.278 23.8978 133.27 25.7915 135.081C33.5919 142.562 43.3684 147.654 53.9671 149.758C56.9474 150.368 58.8496 150.389 61.624 150.761L60.5681 152.251C62.158 153.948 63.1367 153.953 64.3411 154.934C63.6172 155.677 62.218 155.599 61.2197 155.486C55.4338 154.836 49.4783 153.821 43.9524 151.951C42.226 151.317 40.5701 150.361 38.8934 149.634C29.4679 145.548 22.0747 138.211 15.4552 130.566C10.12 124.404 5.24649 118.075 0 111.865V105.098Z"
-                fill="#FFEB73"
-              />
-              <path
-                d="M79.3965 149.07C79.4746 149.458 79.5193 150.011 79.7492 150.268C79.7978 150.271 79.8465 150.272 79.8951 150.274C84.2254 150.384 91.848 148.192 95.903 146.525C111.405 140.148 119.72 130.904 130.48 118.462C133.045 115.498 135.144 112.24 138.001 109.523V117.063C136.409 118.521 134.925 120.394 133.532 122.064C126.463 130.539 119.06 138.711 109.773 144.805C106.547 146.923 104 148.655 100.319 150.012C98.44 150.704 96.6332 151.76 94.6309 152.224C89.6079 153.694 84.7274 154.349 79.6318 155.731C79.4342 154.389 79.4347 150.594 79.3965 149.07Z"
-                fill="#FFEB73"
-              />
-              <path
-                d="M61.6242 150.761C64.0872 148.871 74.3506 142.37 77.0055 141.437C77.665 141.205 78.4627 141.26 79.1558 141.265L79.3961 149.071C79.4343 150.595 79.4338 154.391 79.6314 155.733C79.6674 157.335 80.0237 159.821 79.3156 161.273C79.2375 161.432 79.0252 161.755 78.8575 161.807C77.3422 162.277 66.4502 155.991 64.3414 154.934C63.137 153.953 62.1583 153.948 60.5684 152.252L61.6242 150.761Z"
-                fill="#FFB43C"
-              />
-            </symbol>
-            <clipPath id="magnetSparkClipTop">
-              <rect x="368.241" y="0.647" width="139.518" height="163.782" />
-            </clipPath>
-            <clipPath id="magnetSparkClipBottom">
-              <rect x="368.241" y="356.354" width="139.518" height="163.782" />
-            </clipPath>
-            <mask id="scribbleMaskLeft" maskUnits="userSpaceOnUse">
-              <use
-                href="#scribbleLeftMainPath"
-                class="cc-scribble-reveal cc-scribble-reveal-left"
-                fill="none"
-                stroke="#fff"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </mask>
-            <mask id="scribbleMaskRight" maskUnits="userSpaceOnUse">
-              <use
-                href="#scribbleRightMainPath"
-                class="cc-scribble-reveal cc-scribble-reveal-right"
-                fill="none"
-                stroke="#fff"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </mask>
-            <filter
-              id="scribbleWiggle"
-              x="-10%"
-              y="-10%"
-              width="160%"
-              height="160%"
+          <p class="stage-intro">Ten ways to 'C'C. Pick one.</p>
+          <button class="mode-btn" role="tab" data-mode="creativity">
+            Creativity
+          </button>
+          <button class="mode-btn" role="tab" data-mode="change">Change</button>
+          <button class="mode-btn" role="tab" data-mode="connection">
+            Connection
+          </button>
+          <button class="mode-btn" role="tab" data-mode="celebration">
+            Celebration
+          </button>
+          <button class="mode-btn" role="tab" data-mode="collaboration">
+            Collaboration
+          </button>
+          <button class="mode-btn" role="tab" data-mode="creative-commons">
+            Creative Commons
+          </button>
+          <button class="mode-btn" role="tab" data-mode="conversations">
+            Conversations
+          </button>
+          <button class="mode-btn" role="tab" data-mode="community">
+            Community
+          </button>
+          <button class="mode-btn" role="tab" data-mode="curiosity">
+            Curiosity
+          </button>
+          <button class="mode-btn" role="tab" data-mode="coding">Coding</button>
+        </div>
+
+        <div class="anim-stage-main">
+          <div class="monogram-wrap" id="monogramWrap" data-mode="creativity">
+            <svg
+              class="cc-mono"
+              aria-hidden="true"
+              viewBox="0 0 1167 687"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
             >
-              <feTurbulence
-                type="fractalNoise"
-                baseFrequency="0.06 0.09"
-                numOctaves="4"
-                seed="4"
-                stitchTiles="stitch"
-                result="cc-wiggle-noise"
-              >
-                <animate
-                  attributeName="seed"
-                  values="1;9;4;7;2;8;3;6;1"
-                  dur="10s"
-                  repeatCount="indefinite"
-                />
-              </feTurbulence>
-              <feDisplacementMap
-                in="SourceGraphic"
-                in2="cc-wiggle-noise"
-                scale="4"
-                xChannelSelector="R"
-                yChannelSelector="G"
-              />
-            </filter>
-          </defs>
-          <!-- Community: sparks that flash between the magnets' poles once
+              <defs id="ccDefs">
+                <symbol id="magnetSpark" viewBox="0 0 138 162">
+                  <path
+                    d="M0 79.3145C5.37102 79.4483 11.0077 79.3423 16.4027 79.336H44.4238L56.091 79.3596C57.4561 79.3655 62.4464 79.1603 63.3736 79.8265C62.1068 80.7337 59.92 81.9255 61.3775 83.6684C59.9013 84.3959 41.2796 84.1173 38.013 84.1157L0 84.125V79.3145Z"
+                    fill="#FFEB73"
+                  />
+                  <path
+                    d="M79.3574 78.3027C79.4385 78.5694 79.4936 79.0459 79.7606 79.1703C80.6964 79.606 132.47 79.3455 138 79.3158V84.0694C134.432 84.2087 130.82 84.1267 127.248 84.1391C111.405 84.1932 95.5036 83.9564 79.665 84.1685C79.6891 85.6498 79.7626 87.3973 79.6535 88.8538C79.3887 86.4949 79.4233 80.9489 79.3574 78.3027Z"
+                    fill="#FFEB73"
+                  />
+                  <path
+                    d="M63.3736 79.8248C64.0214 79.4121 65.4213 78.6476 66.096 78.3026C68.0246 77.3162 77.0766 70.7263 78.7725 71.6704C79.2959 72.629 79.3195 76.977 79.3576 78.3009C79.4235 80.9471 79.3889 86.4931 79.6537 88.852C79.6667 90.1057 79.8412 91.9183 78.4236 92.3594C76.7966 92.0947 63.7989 84.9669 61.3775 83.6667C59.92 81.9238 62.1068 80.732 63.3736 79.8248Z"
+                    fill="#FFB43C"
+                  />
+                  <path
+                    d="M0 66.0423C2.59239 65.1399 6.68413 62.2699 9.16831 60.8337C22.762 52.9747 37.6134 47.9244 53.3303 46.8267C55.6878 46.662 60.4265 46.1739 62.5705 46.6696C60.7789 48.1588 60.304 49.0703 62.3692 50.6799C61.4889 51.058 57.6481 51.1169 56.4377 51.1916C38.5079 52.2996 21.9994 58.0029 6.94561 67.7779C4.88014 69.1191 1.98307 70.3963 0 71.863V66.0423Z"
+                    fill="#FFEB73"
+                  />
+                  <path
+                    d="M79.373 45.7383C79.4541 45.9118 79.5703 46.2957 79.7611 46.3104C90.81 47.1612 101.945 48.3641 112.381 52.2942C118.334 54.5361 123.338 56.6831 128.889 59.8596C131.682 61.4581 134.964 63.9375 137.999 64.912V70.7607C134.383 68.7302 130.903 66.5253 127.305 64.4987C124.352 62.8357 120.501 60.6376 117.44 59.2972C113.593 58.0284 109.291 55.8035 105.412 54.833C97.4138 52.8315 87.8276 51.0497 79.6978 51.2926C79.7131 52.1529 79.831 55.9829 79.5847 56.5624C79.5132 55.9869 79.5438 53.8027 79.5369 53.1067C79.5361 50.6496 79.4815 48.1929 79.373 45.7383Z"
+                    fill="#FFEB73"
+                  />
+                  <path
+                    d="M62.5716 46.6705C65.2886 45.2863 76.8202 37.167 78.8197 38.4175C79.361 39.2555 79.3522 44.3782 79.3753 45.7376C79.4837 48.1922 79.5383 50.649 79.5391 53.106C79.5461 53.8021 79.5154 55.9863 79.5869 56.5618C79.4356 58.2532 79.3149 59.6462 77.2644 58.5662C72.3236 55.964 67.3233 53.2554 62.3703 50.6809C60.3051 49.0712 60.7801 48.1597 62.5716 46.6705Z"
+                    fill="#FFB43C"
+                  />
+                  <path
+                    d="M0 43.2214C0.884456 42.6247 6.30467 36.3864 7.69949 34.9978C15.8361 26.8971 24.3547 19.9248 34.8079 14.9825C39.671 12.9355 45.1829 11.0073 50.3095 9.80327C52.0848 9.38628 60.7712 8.45665 62.1316 8.97193C59.5538 11.1652 61.2923 11.2538 62.7951 12.8494C59.6129 14.0597 53.6989 13.8778 49.8311 14.8055C36.2849 18.0538 24.9378 25.6237 14.6942 34.8455C10.1836 39.0047 4.27576 45.6839 0 50.3626V43.2214Z"
+                    fill="#FFEB73"
+                  />
+                  <path
+                    d="M79.3828 7.59961C79.4753 8.07449 79.46 8.42787 79.7519 8.7379C102.524 10.0872 118.365 21.3612 133.274 37.7606C134.495 39.1032 136.557 42.2021 137.999 43.0587V50.4975C136.992 49.7962 134.664 46.7421 133.748 45.5783C130.001 40.7318 125.473 36.6924 121.193 32.3471C110.536 21.5292 95.0966 13.7907 79.6904 13.7325C79.7133 14.842 79.713 15.7362 79.6532 16.8429C79.4339 15.4248 79.4079 9.22903 79.3828 7.59961Z"
+                    fill="#FFEB73"
+                  />
+                  <path
+                    d="M62.1317 8.97243C65.2726 7.51405 68.9712 4.55718 72.1579 2.91847C75.0358 1.43842 75.4179 0.0383867 79.08 0C79.2528 2.42239 79.2937 5.15078 79.3836 7.59855C79.4086 9.22798 79.4346 15.4237 79.654 16.8419C79.6845 18.095 79.8437 20.2211 78.4689 20.7695C76.4526 20.5761 70.0836 16.6324 68.1049 15.616C66.6427 14.8646 64.2653 13.6678 62.7953 12.8499C61.2924 11.2543 59.554 11.1657 62.1317 8.97243Z"
+                    fill="#FFB43C"
+                  />
+                  <path
+                    d="M0 91.0117C2.1688 92.4481 4.50875 93.4326 6.65381 94.7761C13.1158 98.8222 19.5484 103.062 26.7507 105.684C28.6228 106.366 30.4746 107.369 32.4085 107.947C37.113 109.507 42.1748 110.666 47.0665 111.446C50.2732 111.979 53.4923 112.431 56.7214 112.802C57.8362 112.926 62.1749 113.123 62.9128 113.618C61.4153 114.68 60.2273 115.581 61.6945 117.367C60.5008 118.026 53.7793 117.212 52.1173 116.999C42.7764 115.791 33.4294 113.844 24.7824 110.022C21.0574 108.879 18.194 106.806 14.8557 105.057C9.83013 102.426 4.92456 99.2664 0 96.536V91.0117Z"
+                    fill="#FFEB73"
+                  />
+                  <path
+                    d="M79.375 111.768L79.6578 112.743C81.0981 113.028 87.1912 112.05 88.9753 111.79C96.7551 110.657 105.709 108.341 112.909 105.14C121.516 101.313 129.83 95.9817 138 91.2422V96.6906C134.784 98.2741 131.882 100.543 128.77 102.323C122.631 105.834 116.355 108.741 109.817 111.422C105.757 113.085 101.664 114.054 97.4363 115.166C91.6663 116.683 85.479 116.347 79.728 117.875C79.7222 119.235 79.7785 122.339 79.5362 123.504C79.4299 119.593 79.5364 115.804 79.375 111.768Z"
+                    fill="#FFEB73"
+                  />
+                  <path
+                    d="M62.9135 113.617C64.9273 112.653 66.5391 111.403 68.4601 110.272C71.238 108.639 74.0228 106.624 76.9579 105.313C77.3472 105.139 78.5779 105.077 79.0428 105.045C79.173 107.285 79.2841 109.526 79.376 111.767C79.5374 115.802 79.4309 119.592 79.5372 123.503C79.521 124.313 79.3902 125.689 78.6048 126.108C77.7332 126.141 63.1486 118.163 61.6951 117.366C60.2279 115.58 61.4159 114.679 62.9135 113.617Z"
+                    fill="#FFB43C"
+                  />
+                  <path
+                    d="M0 105.098C7.39637 112.475 13.4702 121.494 20.4441 129.325C22.1852 131.278 23.8978 133.27 25.7915 135.081C33.5919 142.562 43.3684 147.654 53.9671 149.758C56.9474 150.368 58.8496 150.389 61.624 150.761L60.5681 152.251C62.158 153.948 63.1367 153.953 64.3411 154.934C63.6172 155.677 62.218 155.599 61.2197 155.486C55.4338 154.836 49.4783 153.821 43.9524 151.951C42.226 151.317 40.5701 150.361 38.8934 149.634C29.4679 145.548 22.0747 138.211 15.4552 130.566C10.12 124.404 5.24649 118.075 0 111.865V105.098Z"
+                    fill="#FFEB73"
+                  />
+                  <path
+                    d="M79.3965 149.07C79.4746 149.458 79.5193 150.011 79.7492 150.268C79.7978 150.271 79.8465 150.272 79.8951 150.274C84.2254 150.384 91.848 148.192 95.903 146.525C111.405 140.148 119.72 130.904 130.48 118.462C133.045 115.498 135.144 112.24 138.001 109.523V117.063C136.409 118.521 134.925 120.394 133.532 122.064C126.463 130.539 119.06 138.711 109.773 144.805C106.547 146.923 104 148.655 100.319 150.012C98.44 150.704 96.6332 151.76 94.6309 152.224C89.6079 153.694 84.7274 154.349 79.6318 155.731C79.4342 154.389 79.4347 150.594 79.3965 149.07Z"
+                    fill="#FFEB73"
+                  />
+                  <path
+                    d="M61.6242 150.761C64.0872 148.871 74.3506 142.37 77.0055 141.437C77.665 141.205 78.4627 141.26 79.1558 141.265L79.3961 149.071C79.4343 150.595 79.4338 154.391 79.6314 155.733C79.6674 157.335 80.0237 159.821 79.3156 161.273C79.2375 161.432 79.0252 161.755 78.8575 161.807C77.3422 162.277 66.4502 155.991 64.3414 154.934C63.137 153.953 62.1583 153.948 60.5684 152.252L61.6242 150.761Z"
+                    fill="#FFB43C"
+                  />
+                </symbol>
+                <clipPath id="magnetSparkClipTop">
+                  <rect
+                    x="368.241"
+                    y="0.647"
+                    width="139.518"
+                    height="163.782"
+                  />
+                </clipPath>
+                <clipPath id="magnetSparkClipBottom">
+                  <rect
+                    x="368.241"
+                    y="356.354"
+                    width="139.518"
+                    height="163.782"
+                  />
+                </clipPath>
+                <mask id="scribbleMaskLeft" maskUnits="userSpaceOnUse">
+                  <use
+                    href="#scribbleLeftMainPath"
+                    class="cc-scribble-reveal cc-scribble-reveal-left"
+                    fill="none"
+                    stroke="#fff"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </mask>
+                <mask id="scribbleMaskRight" maskUnits="userSpaceOnUse">
+                  <use
+                    href="#scribbleRightMainPath"
+                    class="cc-scribble-reveal cc-scribble-reveal-right"
+                    fill="none"
+                    stroke="#fff"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </mask>
+                <filter
+                  id="scribbleWiggle"
+                  x="-10%"
+                  y="-10%"
+                  width="160%"
+                  height="160%"
+                >
+                  <feTurbulence
+                    type="fractalNoise"
+                    baseFrequency="0.06 0.09"
+                    numOctaves="4"
+                    seed="4"
+                    stitchTiles="stitch"
+                    result="cc-wiggle-noise"
+                  >
+                    <animate
+                      attributeName="seed"
+                      values="1;9;4;7;2;8;3;6;1"
+                      dur="10s"
+                      repeatCount="indefinite"
+                    />
+                  </feTurbulence>
+                  <feDisplacementMap
+                    in="SourceGraphic"
+                    in2="cc-wiggle-noise"
+                    scale="4"
+                    xChannelSelector="R"
+                    yChannelSelector="G"
+                  />
+                </filter>
+              </defs>
+              <!-- Community: sparks that flash between the magnets' poles once
                    they collide. Placed before the magnets so the magnets paint
-                   over them instead of the spark bleeding onto the prongs. -->
-          <g
-            class="cc-magnet-spark cc-magnet-spark-top"
-            clip-path="url(#magnetSparkClipTop)"
-          >
-            <g class="cc-magnet-spark-flow cc-magnet-spark-flow-top">
-              <use
-                href="#magnetSpark"
-                x="368.241"
-                y="0.647"
-                width="139.518"
-                height="163.782"
-              />
-              <use
-                href="#magnetSpark"
-                x="368.241"
-                y="-163.135"
-                width="139.518"
-                height="163.782"
-              />
-            </g>
-          </g>
-          <g
-            class="cc-magnet-spark cc-magnet-spark-bottom"
-            clip-path="url(#magnetSparkClipBottom)"
-          >
-            <g class="cc-magnet-spark-flow cc-magnet-spark-flow-bottom">
-              <use
-                href="#magnetSpark"
-                x="368.241"
-                y="356.354"
-                width="139.518"
-                height="163.782"
-              />
-              <use
-                href="#magnetSpark"
-                x="368.241"
-                y="520.136"
-                width="139.518"
-                height="163.782"
-              />
-            </g>
-          </g>
-          <!---Newton's Cradle--->
-          <!-- The string hangs from the C's apex. animations.css mirrors this
+                   over them instead of the spark bleeding onto the prongs.
+                   The wrapper <g> carries the same scale as the magnets and
+                   re-centres the spark on the seam they now meet at. It has to
+                   be a wrapper: .cc-magnet-spark itself animates a CSS
+                   transform (scale .4 -> 1 on arrival), and a CSS transform
+                   beats a transform attribute on the same element. Everything
+                   inside rides the scale together — the clip window, the two
+                   stacked tiles, and the CSS translateY that scrolls them —
+                   so the seamless loop keeps working untouched. -->
+              <g
+                transform="translate(541.763 109.017) scale(1.327172) translate(-438 -82.538)"
+              >
+                <g
+                  class="cc-magnet-spark cc-magnet-spark-top"
+                  clip-path="url(#magnetSparkClipTop)"
+                >
+                  <g class="cc-magnet-spark-flow cc-magnet-spark-flow-top">
+                    <use
+                      href="#magnetSpark"
+                      x="368.241"
+                      y="0.647"
+                      width="139.518"
+                      height="163.782"
+                    />
+                    <use
+                      href="#magnetSpark"
+                      x="368.241"
+                      y="-163.135"
+                      width="139.518"
+                      height="163.782"
+                    />
+                  </g>
+                </g>
+              </g>
+              <g
+                transform="translate(541.763 578.835) scale(1.327172) translate(-438 -438.245)"
+              >
+                <g
+                  class="cc-magnet-spark cc-magnet-spark-bottom"
+                  clip-path="url(#magnetSparkClipBottom)"
+                >
+                  <g class="cc-magnet-spark-flow cc-magnet-spark-flow-bottom">
+                    <use
+                      href="#magnetSpark"
+                      x="368.241"
+                      y="356.354"
+                      width="139.518"
+                      height="163.782"
+                    />
+                    <use
+                      href="#magnetSpark"
+                      x="368.241"
+                      y="520.136"
+                      width="139.518"
+                      height="163.782"
+                    />
+                  </g>
+                </g>
+              </g>
+              <!---Newton's Cradle--->
+              <!-- The string hangs from the C's apex. animations.css mirrors this
                left C with scaleX(-1) about its own fill-box centre (x=293.195),
                which carries the circle's centre from x=343.5 to x=242.891 — so
                the string's x matches the mirrored apex, not the path's written
                one. The right C isn't mirrored, hence its plain x=923.5. -->
-          <g>
-            <g class="cc-unit cc-unit-left">
-              <line
-                class="cc-string cc-string-left"
-                x1="242.891"
-                y1="-600px"
-                x2="242.891"
-                y2="10px"
-                vector-effect="non-scaling-stroke"
-              />
-              <path
-                class="cc-path cc-path-left"
-                d="M586.391 586.391C538.352 634.431 477.146 667.146 410.514 680.4C343.881 693.654 274.815 686.851 212.048 660.853C149.282 634.854 95.6345 590.827 57.8902 534.338C20.1459 477.85 4.18422e-06 411.438 0 343.5C-4.18421e-06 275.562 20.1459 209.15 57.8902 152.662C95.6344 96.1734 149.282 52.1461 212.048 26.1474C274.815 0.148687 343.881 -6.65377 410.513 6.60025C477.146 19.8543 538.352 52.5695 586.391 100.609L429.727 257.273C412.673 240.219 390.945 228.605 367.29 223.899C343.635 219.194 319.116 221.609 296.834 230.839C274.552 240.068 255.507 255.698 242.108 275.752C228.708 295.805 221.556 319.382 221.556 343.5C221.556 367.618 228.708 391.195 242.108 411.248C255.507 431.302 274.552 446.932 296.834 456.161C319.116 465.391 343.635 467.806 367.29 463.101C390.945 458.395 412.673 446.781 429.727 429.727L586.391 586.391Z"
-              />
-            </g>
-          </g>
-          <g
-            class="cc-power cc-power-left"
-            transform="translate(164.978 260.069) translate(-264 -235.5)"
-          >
-            <g class="cc-power-spin cc-power-spin-left">
-              <path
-                class="cc-power-ring cc-power-ring-left"
-                d="M0.579207 224.777C-0.704072 211.175 0.280562 187.768 2.20389 173.984C12.1509 102.719 49.3763 43.0944 106.703 2.76397e-05C111.396 5.07228 119.212 16.0555 123.532 21.8479C133.7 35.6244 143.986 49.3219 154.389 62.9323C151.829 64.6732 149.292 66.4457 146.777 68.2499C110.402 94.4736 82.9459 136.516 75.891 181.003C68.1581 226.985 79.3464 274.138 106.918 311.761C116.618 325.108 126.634 335.441 139.502 346.156C267.626 452.838 475.567 354.749 452.225 183.258C448.068 152.713 435.982 129.323 417.762 104.349C401.844 84.2737 393.452 77.9353 373.41 62.5603C387.285 46.3624 407.026 17.9863 420.352 0.0474322C428.361 4.96933 436.116 11.7746 443.045 18.0812C550.241 115.665 556.809 279.859 458.101 386.565C358.84 493.868 189.574 499.55 82.8033 399.874C35.0875 355.329 2.74652 290.434 0.579207 224.777Z"
-              />
-              <g transform="translate(228.5 -90.958)">
-                <path
-                  class="cc-power-line cc-power-line-left"
-                  d="M-1.14742e-05 35.5C-1.23312e-05 15.8939 15.8939 9.31884e-06 35.5 8.46183e-06C55.1061 7.60482e-06 71 15.8939 71 35.5L71 262.5C71 282.106 55.1061 298 35.5 298C15.8939 298 -6.94741e-07 282.106 -1.55175e-06 262.5L-1.14742e-05 35.5Z"
-                />
+              <g>
+                <g class="cc-unit cc-unit-left">
+                  <line
+                    class="cc-string cc-string-left"
+                    x1="242.891"
+                    y1="-600px"
+                    x2="242.891"
+                    y2="10px"
+                    vector-effect="non-scaling-stroke"
+                  />
+                  <path
+                    class="cc-path cc-path-left"
+                    d="M586.391 586.391C538.352 634.431 477.146 667.146 410.514 680.4C343.881 693.654 274.815 686.851 212.048 660.853C149.282 634.854 95.6345 590.827 57.8902 534.338C20.1459 477.85 4.18422e-06 411.438 0 343.5C-4.18421e-06 275.562 20.1459 209.15 57.8902 152.662C95.6344 96.1734 149.282 52.1461 212.048 26.1474C274.815 0.148687 343.881 -6.65377 410.513 6.60025C477.146 19.8543 538.352 52.5695 586.391 100.609L429.727 257.273C412.673 240.219 390.945 228.605 367.29 223.899C343.635 219.194 319.116 221.609 296.834 230.839C274.552 240.068 255.507 255.698 242.108 275.752C228.708 295.805 221.556 319.382 221.556 343.5C221.556 367.618 228.708 391.195 242.108 411.248C255.507 431.302 274.552 446.932 296.834 456.161C319.116 465.391 343.635 467.806 367.29 463.101C390.945 458.395 412.673 446.781 429.727 429.727L586.391 586.391Z"
+                  />
+                </g>
               </g>
-            </g>
-          </g>
-          <g class="cc-magnet-move cc-magnet-move-left">
-            <g
-              class="cc-magnet cc-magnet-left"
-              transform="translate(164.978 260.069) scale(1.160550 1.004823) translate(-191.199 -260.327)"
-            >
-              <rect
-                class="cc-magnet-prong cc-magnet-prong-left"
-                x="258.898"
-                y="2.14844"
-                width="122"
-                height="163"
-              />
-              <path
-                class="cc-magnet-half cc-magnet-red cc-magnet-red-left"
-                d="M79.7661 445.448C31.3052 398.468 3.23495 334.337 1.60389 266.871V266.865C-0.368959 197.406 25.9087 130.125 74.4297 80.3983L74.4366 80.3914C121.427 31.6049 185.73 3.31057 253.407 1.58558L255.006 1.54967C256.305 1.52445 257.599 1.51262 258.895 1.50617V164.729C237.555 164.839 216.422 172.387 198.198 187.658C179.427 203.393 167.746 226.123 165.258 250.405C159.875 302.907 197.859 349.704 250.738 354.894C253.458 355.172 256.181 355.331 258.897 355.374L258.898 518.635C203.261 518.521 149.032 500.373 104.441 466.738L104.439 466.735C97.1971 461.293 87.5387 452.657 80.775 446.399V446.4C80.4358 446.086 80.0996 445.766 79.7661 445.446V445.448Z"
-              />
-              <path
-                class="cc-magnet-half cc-magnet-blue cc-magnet-blue-left"
-                d="M164.772 262.148C165.683 309.72 201.845 350.097 250.746 354.894C253.464 355.172 256.184 355.33 258.898 355.372V518.633C203.262 518.519 149.033 500.373 104.442 466.737L104.44 466.735L103.056 465.679C96.0028 460.223 87.1174 452.265 80.7764 446.398H80.7773L79.7676 445.446C31.307 398.467 3.23656 334.337 1.60547 266.871L1.60449 266.864C1.55982 265.291 1.53031 263.719 1.51465 262.148H164.772Z"
-              />
-              <rect
-                class="cc-magnet-prong cc-magnet-prong-left"
-                x="258.898"
-                y="356.148"
-                width="122"
-                height="163"
-              />
-            </g>
-          </g>
-
-          <!-- Unique transformation on the string -->
-          <g>
-            <g class="cc-unit cc-unit-right">
-              <line
-                class="cc-string cc-string-right"
-                x1="923.5"
-                y1="-600px"
-                x2="923.5"
-                y2="10px"
-                vector-effect="non-scaling-stroke"
-              />
-              <path
-                class="cc-path cc-path-right"
-                d="M1166.39 586.391C1118.35 634.431 1057.15 667.146 990.514 680.4C923.881 693.654 854.815 686.851 792.048 660.853C729.282 634.854 675.634 590.827 637.89 534.338C600.146 477.85 580 411.438 580 343.5C580 275.562 600.146 209.15 637.89 152.662C675.634 96.1734 729.282 52.1461 792.048 26.1474C854.815 0.148687 923.881 -6.65377 990.513 6.60025C1057.15 19.8543 1118.35 52.5695 1166.39 100.609L1009.73 257.273C992.673 240.219 970.945 228.605 947.29 223.899C923.635 219.194 899.116 221.609 876.834 230.839C854.552 240.068 835.507 255.698 822.108 275.752C808.708 295.805 801.556 319.382 801.556 343.5C801.556 367.618 808.708 391.195 822.108 411.248C835.507 431.302 854.552 446.932 876.834 456.161C899.116 465.391 923.635 467.806 947.29 463.101C970.945 458.395 992.673 446.781 1009.73 429.727L1166.39 586.391Z"
-              />
-            </g>
-          </g>
-          <g
-            class="cc-power cc-power-right"
-            transform="translate(711.019 260.069) translate(-264 -235.5)"
-          >
-            <g class="cc-power-spin cc-power-spin-right">
-              <path
-                class="cc-power-ring cc-power-ring-right"
-                d="M0.579207 224.777C-0.704072 211.175 0.280562 187.768 2.20389 173.984C12.1509 102.719 49.3763 43.0944 106.703 2.76397e-05C111.396 5.07228 119.212 16.0555 123.532 21.8479C133.7 35.6244 143.986 49.3219 154.389 62.9323C151.829 64.6732 149.292 66.4457 146.777 68.2499C110.402 94.4736 82.9459 136.516 75.891 181.003C68.1581 226.985 79.3464 274.138 106.918 311.761C116.618 325.108 126.634 335.441 139.502 346.156C267.626 452.838 475.567 354.749 452.225 183.258C448.068 152.713 435.982 129.323 417.762 104.349C401.844 84.2737 393.452 77.9353 373.41 62.5603C387.285 46.3624 407.026 17.9863 420.352 0.0474322C428.361 4.96933 436.116 11.7746 443.045 18.0812C550.241 115.665 556.809 279.859 458.101 386.565C358.84 493.868 189.574 499.55 82.8033 399.874C35.0875 355.329 2.74652 290.434 0.579207 224.777Z"
-              />
-              <g transform="translate(228.5 -90.958)">
-                <path
-                  class="cc-power-line cc-power-line-right"
-                  d="M-1.14742e-05 35.5C-1.23312e-05 15.8939 15.8939 9.31884e-06 35.5 8.46183e-06C55.1061 7.60482e-06 71 15.8939 71 35.5L71 262.5C71 282.106 55.1061 298 35.5 298C15.8939 298 -6.94741e-07 282.106 -1.55175e-06 262.5L-1.14742e-05 35.5Z"
-                />
+              <!-- Coding: the power icon. The placement lives on this wrapper, not
+               on .cc-power itself, for two reasons. .cc-power carries CSS
+               transform-box: fill-box, which re-anchors its own transform about
+               its fill-box centre — harmless for the pure translate this used to
+               be, but it skews a scale. And the press feedback sets a CSS
+               transform (scale .88), which would replace a transform attribute
+               on the same element and fling the icon out of place on mousedown.
+               Out here the scale is read plainly and the press composes with it.
+               The numbers: the ring's outer circle is centre (264,207) r 264 in
+               local coords, and .cc-power-spin's rotate(90deg) at rest swings
+               that centre to (292.5,235.5). Scaling by 1.301136 takes r 264 to
+               the C's 343.5, and the translate drops that centre onto the C's
+               own centre, so the ring traces the C it stands in for. -->
+              <g
+                transform="translate(306.418 343.5) scale(1.2) translate(-264 -235.5)"
+              >
+                <g class="cc-power cc-power-left">
+                  <g class="cc-power-spin cc-power-spin-left">
+                    <path
+                      class="cc-power-ring cc-power-ring-left"
+                      d="M0.579207 224.777C-0.704072 211.175 0.280562 187.768 2.20389 173.984C12.1509 102.719 49.3763 43.0944 106.703 2.76397e-05C111.396 5.07228 119.212 16.0555 123.532 21.8479C133.7 35.6244 143.986 49.3219 154.389 62.9323C151.829 64.6732 149.292 66.4457 146.777 68.2499C110.402 94.4736 82.9459 136.516 75.891 181.003C68.1581 226.985 79.3464 274.138 106.918 311.761C116.618 325.108 126.634 335.441 139.502 346.156C267.626 452.838 475.567 354.749 452.225 183.258C448.068 152.713 435.982 129.323 417.762 104.349C401.844 84.2737 393.452 77.9353 373.41 62.5603C387.285 46.3624 407.026 17.9863 420.352 0.0474322C428.361 4.96933 436.116 11.7746 443.045 18.0812C550.241 115.665 556.809 279.859 458.101 386.565C358.84 493.868 189.574 499.55 82.8033 399.874C35.0875 355.329 2.74652 290.434 0.579207 224.777Z"
+                    />
+                    <g transform="translate(228.5 -90.958)">
+                      <path
+                        class="cc-power-line cc-power-line-left"
+                        d="M-1.14742e-05 35.5C-1.23312e-05 15.8939 15.8939 9.31884e-06 35.5 8.46183e-06C55.1061 7.60482e-06 71 15.8939 71 35.5L71 262.5C71 282.106 55.1061 298 35.5 298C15.8939 298 -6.94741e-07 282.106 -1.55175e-06 262.5L-1.14742e-05 35.5Z"
+                      />
+                    </g>
+                  </g>
+                </g>
               </g>
-            </g>
-          </g>
-          <g class="cc-magnet-move cc-magnet-move-right">
-            <g
-              class="cc-magnet cc-magnet-right"
-              transform="translate(711.019 260.069) scale(1.160550 1.004823) translate(-191.199 -260.327)"
-            >
-              <rect
-                class="cc-magnet-prong cc-magnet-prong-right"
-                x="258.898"
-                y="2.14844"
-                width="122"
-                height="163"
-              />
-              <path
-                class="cc-magnet-half cc-magnet-red cc-magnet-red-right"
-                d="M79.7661 445.448C31.3052 398.468 3.23495 334.337 1.60389 266.871V266.865C-0.368959 197.406 25.9087 130.125 74.4297 80.3983L74.4366 80.3914C121.427 31.6049 185.73 3.31057 253.407 1.58558L255.006 1.54967C256.305 1.52445 257.599 1.51262 258.895 1.50617V164.729C237.555 164.839 216.422 172.387 198.198 187.658C179.427 203.393 167.746 226.123 165.258 250.405C159.875 302.907 197.859 349.704 250.738 354.894C253.458 355.172 256.181 355.331 258.897 355.374L258.898 518.635C203.261 518.521 149.032 500.373 104.441 466.738L104.439 466.735C97.1971 461.293 87.5387 452.657 80.775 446.399V446.4C80.4358 446.086 80.0996 445.766 79.7661 445.446V445.448Z"
-              />
-              <path
-                class="cc-magnet-half cc-magnet-blue cc-magnet-blue-right"
-                d="M164.772 262.148C165.683 309.72 201.845 350.097 250.746 354.894C253.464 355.172 256.184 355.33 258.898 355.372V518.633C203.262 518.519 149.033 500.373 104.442 466.737L104.44 466.735L103.056 465.679C96.0028 460.223 87.1174 452.265 80.7764 446.398H80.7773L79.7676 445.446C31.307 398.467 3.23656 334.337 1.60547 266.871L1.60449 266.864C1.55982 265.291 1.53031 263.719 1.51465 262.148H164.772Z"
-              />
-              <rect
-                class="cc-magnet-prong cc-magnet-prong-right"
-                x="258.898"
-                y="356.148"
-                width="122"
-                height="163"
-              />
-            </g>
-          </g>
+              <g class="cc-magnet-move cc-magnet-move-left">
+                <g
+                  class="cc-magnet cc-magnet-left"
+                  transform="translate(251.763 343.5) scale(1.327172) translate(-191.199 -260.327)"
+                >
+                  <rect
+                    class="cc-magnet-prong cc-magnet-prong-left"
+                    x="258.898"
+                    y="2.14844"
+                    width="122"
+                    height="163"
+                  />
+                  <path
+                    class="cc-magnet-half cc-magnet-red cc-magnet-red-left"
+                    d="M79.7661 445.448C31.3052 398.468 3.23495 334.337 1.60389 266.871V266.865C-0.368959 197.406 25.9087 130.125 74.4297 80.3983L74.4366 80.3914C121.427 31.6049 185.73 3.31057 253.407 1.58558L255.006 1.54967C256.305 1.52445 257.599 1.51262 258.895 1.50617V164.729C237.555 164.839 216.422 172.387 198.198 187.658C179.427 203.393 167.746 226.123 165.258 250.405C159.875 302.907 197.859 349.704 250.738 354.894C253.458 355.172 256.181 355.331 258.897 355.374L258.898 518.635C203.261 518.521 149.032 500.373 104.441 466.738L104.439 466.735C97.1971 461.293 87.5387 452.657 80.775 446.399V446.4C80.4358 446.086 80.0996 445.766 79.7661 445.446V445.448Z"
+                  />
+                  <path
+                    class="cc-magnet-half cc-magnet-blue cc-magnet-blue-left"
+                    d="M164.772 262.148C165.683 309.72 201.845 350.097 250.746 354.894C253.464 355.172 256.184 355.33 258.898 355.372V518.633C203.262 518.519 149.033 500.373 104.442 466.737L104.44 466.735L103.056 465.679C96.0028 460.223 87.1174 452.265 80.7764 446.398H80.7773L79.7676 445.446C31.307 398.467 3.23656 334.337 1.60547 266.871L1.60449 266.864C1.55982 265.291 1.53031 263.719 1.51465 262.148H164.772Z"
+                  />
+                  <rect
+                    class="cc-magnet-prong cc-magnet-prong-left"
+                    x="258.898"
+                    y="356.148"
+                    width="122"
+                    height="163"
+                  />
+                </g>
+              </g>
 
-          <!-- Creativity: hand-drawn scribble doodles that draw
+              <!-- Unique transformation on the string -->
+              <g>
+                <g class="cc-unit cc-unit-right">
+                  <line
+                    class="cc-string cc-string-right"
+                    x1="923.5"
+                    y1="-600px"
+                    x2="923.5"
+                    y2="10px"
+                    vector-effect="non-scaling-stroke"
+                  />
+                  <path
+                    class="cc-path cc-path-right"
+                    d="M1166.39 586.391C1118.35 634.431 1057.15 667.146 990.514 680.4C923.881 693.654 854.815 686.851 792.048 660.853C729.282 634.854 675.634 590.827 637.89 534.338C600.146 477.85 580 411.438 580 343.5C580 275.562 600.146 209.15 637.89 152.662C675.634 96.1734 729.282 52.1461 792.048 26.1474C854.815 0.148687 923.881 -6.65377 990.513 6.60025C1057.15 19.8543 1118.35 52.5695 1166.39 100.609L1009.73 257.273C992.673 240.219 970.945 228.605 947.29 223.899C923.635 219.194 899.116 221.609 876.834 230.839C854.552 240.068 835.507 255.698 822.108 275.752C808.708 295.805 801.556 319.382 801.556 343.5C801.556 367.618 808.708 391.195 822.108 411.248C835.507 431.302 854.552 446.932 876.834 456.161C899.116 465.391 923.635 467.806 947.29 463.101C970.945 458.395 992.673 446.781 1009.73 429.727L1166.39 586.391Z"
+                  />
+                </g>
+              </g>
+              <g
+                transform="translate(886.418 343.5) scale(1.2) translate(-264 -235.5)"
+              >
+                <g class="cc-power cc-power-right">
+                  <g class="cc-power-spin cc-power-spin-right">
+                    <path
+                      class="cc-power-ring cc-power-ring-right"
+                      d="M0.579207 224.777C-0.704072 211.175 0.280562 187.768 2.20389 173.984C12.1509 102.719 49.3763 43.0944 106.703 2.76397e-05C111.396 5.07228 119.212 16.0555 123.532 21.8479C133.7 35.6244 143.986 49.3219 154.389 62.9323C151.829 64.6732 149.292 66.4457 146.777 68.2499C110.402 94.4736 82.9459 136.516 75.891 181.003C68.1581 226.985 79.3464 274.138 106.918 311.761C116.618 325.108 126.634 335.441 139.502 346.156C267.626 452.838 475.567 354.749 452.225 183.258C448.068 152.713 435.982 129.323 417.762 104.349C401.844 84.2737 393.452 77.9353 373.41 62.5603C387.285 46.3624 407.026 17.9863 420.352 0.0474322C428.361 4.96933 436.116 11.7746 443.045 18.0812C550.241 115.665 556.809 279.859 458.101 386.565C358.84 493.868 189.574 499.55 82.8033 399.874C35.0875 355.329 2.74652 290.434 0.579207 224.777Z"
+                    />
+                    <g transform="translate(228.5 -90.958)">
+                      <path
+                        class="cc-power-line cc-power-line-right"
+                        d="M-1.14742e-05 35.5C-1.23312e-05 15.8939 15.8939 9.31884e-06 35.5 8.46183e-06C55.1061 7.60482e-06 71 15.8939 71 35.5L71 262.5C71 282.106 55.1061 298 35.5 298C15.8939 298 -6.94741e-07 282.106 -1.55175e-06 262.5L-1.14742e-05 35.5Z"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+              <g class="cc-magnet-move cc-magnet-move-right">
+                <g
+                  class="cc-magnet cc-magnet-right"
+                  transform="translate(831.763 343.5) scale(1.327172) translate(-191.199 -260.327)"
+                >
+                  <rect
+                    class="cc-magnet-prong cc-magnet-prong-right"
+                    x="258.898"
+                    y="2.14844"
+                    width="122"
+                    height="163"
+                  />
+                  <path
+                    class="cc-magnet-half cc-magnet-red cc-magnet-red-right"
+                    d="M79.7661 445.448C31.3052 398.468 3.23495 334.337 1.60389 266.871V266.865C-0.368959 197.406 25.9087 130.125 74.4297 80.3983L74.4366 80.3914C121.427 31.6049 185.73 3.31057 253.407 1.58558L255.006 1.54967C256.305 1.52445 257.599 1.51262 258.895 1.50617V164.729C237.555 164.839 216.422 172.387 198.198 187.658C179.427 203.393 167.746 226.123 165.258 250.405C159.875 302.907 197.859 349.704 250.738 354.894C253.458 355.172 256.181 355.331 258.897 355.374L258.898 518.635C203.261 518.521 149.032 500.373 104.441 466.738L104.439 466.735C97.1971 461.293 87.5387 452.657 80.775 446.399V446.4C80.4358 446.086 80.0996 445.766 79.7661 445.446V445.448Z"
+                  />
+                  <path
+                    class="cc-magnet-half cc-magnet-blue cc-magnet-blue-right"
+                    d="M164.772 262.148C165.683 309.72 201.845 350.097 250.746 354.894C253.464 355.172 256.184 355.33 258.898 355.372V518.633C203.262 518.519 149.033 500.373 104.442 466.737L104.44 466.735L103.056 465.679C96.0028 460.223 87.1174 452.265 80.7764 446.398H80.7773L79.7676 445.446C31.307 398.467 3.23656 334.337 1.60547 266.871L1.60449 266.864C1.55982 265.291 1.53031 263.719 1.51465 262.148H164.772Z"
+                  />
+                  <rect
+                    class="cc-magnet-prong cc-magnet-prong-right"
+                    x="258.898"
+                    y="356.148"
+                    width="122"
+                    height="163"
+                  />
+                </g>
+              </g>
+
+              <!-- Creativity: hand-drawn scribble doodles that draw
                    themselves in inside each C.
 
                    Each transform maps the art's own bounding box onto its C's
@@ -420,123 +493,132 @@
                    197.188,245.247) against each C (586.391x687, centred
                    293.196,343.5 and 873.196,343.5). Recompute all six if either
                    the C geometry or a scribble source changes. -->
-          <g
-            class="cc-scribble-group cc-scribble-group-left"
-            transform="translate(293.196 343.5) scale(1.3482 1.2932) translate(-217.471 -265.629)"
-          >
-            <use
-              href="#scribbleLeftPath"
-              class="cc-scribble cc-scribble-left"
-              mask="url(#scribbleMaskLeft)"
-            />
-          </g>
-          <g
-            class="cc-scribble-group cc-scribble-group-right"
-            transform="translate(873.196 343.5) scale(1.4869 1.4006) translate(-197.188 -245.247)"
-          >
-            <use
-              href="#scribbleRightPath"
-              class="cc-scribble cc-scribble-right"
-              mask="url(#scribbleMaskRight)"
-            />
-          </g>
-          <!-- Conversations Pacmen -->
-          <path
-            class="cc-pacman cc-pacman-left"
-            d="M 586.391 100.609 A 343.5 343.5 0 1 0 586.391 586.391 L 343.5 343.5 Z"
-          />
-          <path
-            class="cc-pacman cc-pacman-right"
-            d="M 1166.391 100.609 A 343.5 343.5 0 1 0 1166.391 586.391 L 923.5 343.5 Z"
-          />
-        </svg>
-        <!-- Curiosity Question Marks -->
-        <div class="curiosity-dot curiosity-dot-left" aria-hidden="true"></div>
-        <div class="curiosity-dot curiosity-dot-right" aria-hidden="true"></div>
-        <!-- Creative Commons -->
-        <svg
-          class="cc-copyright cc-copyright-left"
-          viewBox="0 0 471 471"
-          aria-hidden="true"
-        >
-          <use href="#ccCopyright" />
-        </svg>
-        <svg
-          class="cc-copyright cc-copyright-right"
-          viewBox="0 0 471 471"
-          aria-hidden="true"
-        >
-          <use href="#ccCopyright" />
-        </svg>
-      </div>
-    </div>
+              <g
+                class="cc-scribble-group cc-scribble-group-left"
+                transform="translate(293.196 343.5) scale(1.3482 1.2932) translate(-217.471 -265.629)"
+              >
+                <use
+                  href="#scribbleLeftPath"
+                  class="cc-scribble cc-scribble-left"
+                  mask="url(#scribbleMaskLeft)"
+                />
+              </g>
+              <g
+                class="cc-scribble-group cc-scribble-group-right"
+                transform="translate(873.196 343.5) scale(1.4869 1.4006) translate(-197.188 -245.247)"
+              >
+                <use
+                  href="#scribbleRightPath"
+                  class="cc-scribble cc-scribble-right"
+                  mask="url(#scribbleMaskRight)"
+                />
+              </g>
+              <!-- Conversations Pacmen -->
+              <path
+                class="cc-pacman cc-pacman-left"
+                d="M 586.391 100.609 A 343.5 343.5 0 1 0 586.391 586.391 L 343.5 343.5 Z"
+              />
+              <path
+                class="cc-pacman cc-pacman-right"
+                d="M 1166.391 100.609 A 343.5 343.5 0 1 0 1166.391 586.391 L 923.5 343.5 Z"
+              />
+            </svg>
+            <!-- Curiosity Question Marks -->
+            <div
+              class="curiosity-dot curiosity-dot-left"
+              aria-hidden="true"
+            ></div>
+            <div
+              class="curiosity-dot curiosity-dot-right"
+              aria-hidden="true"
+            ></div>
+            <!-- Creative Commons -->
+            <svg
+              class="cc-copyright cc-copyright-left"
+              viewBox="0 0 471 471"
+              aria-hidden="true"
+            >
+              <use href="#ccCopyright" />
+            </svg>
+            <svg
+              class="cc-copyright cc-copyright-right"
+              viewBox="0 0 471 471"
+              aria-hidden="true"
+            >
+              <use href="#ccCopyright" />
+            </svg>
+          </div>
+        </div>
 
-    <!-- celebration-confetti.js mounts its canvas here. A sibling of
+        <!-- celebration-confetti.js mounts its canvas here. A sibling of
              .anim-stage-main so confetti can arc across the whole stage,
              not just the monogram's own box. Clicking either C shoots a
              burst from that C toward the click point. -->
-    <div class="fx-layer fx-confetti" id="confettiLayer" aria-hidden="true">
-      <canvas id="confettiCanvas"></canvas>
-    </div>
+        <div class="fx-layer fx-confetti" id="confettiLayer" aria-hidden="true">
+          <canvas id="confettiCanvas"></canvas>
+        </div>
 
-    <!-- change-sketch.js mounts its p5 canvas here. A sibling of .anim-stage-main (not nested in #monogramWrap) -->
-    <div class="fx-layer fx-change" id="changeCanvas" aria-hidden="true"></div>
+        <!-- change-sketch.js mounts its p5 canvas here. A sibling of .anim-stage-main (not nested in #monogramWrap) -->
+        <div
+          class="fx-layer fx-change"
+          id="changeCanvas"
+          aria-hidden="true"
+        ></div>
 
-    <!-- Connection-->
-    <svg
-      class="fx-layer fx-connection-canvas"
-      id="connectionCanvas"
-      viewBox="-30 -10 1780 960"
-      aria-hidden="true"
-    >
-      <!-- Invisible hover plate: the assembled mark's bounding box plus
+        <!-- Connection-->
+        <svg
+          class="fx-layer fx-connection-canvas"
+          id="connectionCanvas"
+          viewBox="-30 -10 1780 960"
+          aria-hidden="true"
+        >
+          <!-- Invisible hover plate: the assembled mark's bounding box plus
            margin. It is what the pointer actually lands on, so the pieces can
            fly out from under it without the hover ending. See
            .cc-connection-hit in animations.css. -->
-      <rect
-        class="cc-connection-hit"
-        x="510"
-        y="115"
-        width="725"
-        height="720"
-        rx="150"
-      />
-      <path
-        class="cc-connection-piece cc-connection-piece-1"
-        d="M1135.8816 172.027 C1152.1216 170.6373 1171.9176 171.4875 1172.0056 192.7085 C1172.0744 209.2283 1145.8704 211.6723 1134.5296 212.514 C1077.0832 216.7824 1027.3984 235.2 983.6976 273.772 C938.6576 312.7336 908.4312 366.048 898.1208 424.716 C895.048 441.9632 894.1544 457.9568 893.0672 475.4512 C891.5856 477.7144 889.0744 480.4904 887.2584 482.624 C870.488 492.228 854.6752 485.3296 854.596 465.0872 C854.0776 333.3016 946.1592 215.7549 1072.5272 181.0347 C1091.972 175.6921 1115.6712 173.6674 1135.8816 172.027 Z"
-      />
-      <path
-        class="cc-connection-piece cc-connection-piece-2"
-        d="M856.0768 494.312 C854.6872 478.072 855.5376 458.276 876.7584 458.188 C893.2784 458.1192 895.7224 484.3232 896.564 495.664 C900.832 553.1104 919.2504 602.7952 957.8224 646.4968 C996.784 691.5368 1050.0976 721.7624 1108.7664 732.0728 C1126.0136 735.1456 1142.0072 736.0392 1159.5008 737.1264 C1161.7648 738.608 1164.5408 741.1192 1166.6736 742.9352 C1176.2784 759.7056 1169.38 775.5184 1149.1368 775.5976 C1017.352 776.116 899.8048 684.0344 865.0848 557.6664 C859.7424 538.2224 857.7176 514.5224 856.0768 494.312 Z"
-      />
-      <path
-        class="cc-connection-piece cc-connection-piece-3"
-        d="M867.228 432.732 C883.6632 430.0728 900.2512 436.5016 910.608 449.5416 C920.9648 462.5824 923.48 480.2024 917.1728 495.6184 C910.8752 511.0352 896.7448 521.8456 880.2144 523.888 C855.3216 526.9648 832.5472 509.532 829.0072 484.688 C825.4664 459.8432 842.464 436.7376 867.228 432.732 Z"
-      />
-      <path
-        class="cc-connection-piece cc-connection-piece-4"
-        d="M776.0376 615.1088 C792.4728 612.4496 809.0608 618.8776 819.4176 631.9184 C829.7744 644.9592 832.2896 662.5792 825.9824 677.9952 C819.684 693.412 805.5544 704.2224 789.024 706.2648 C764.1312 709.3416 741.3568 691.9088 737.816 667.0648 C734.276 642.22 751.2736 619.1144 776.0376 615.1088 Z"
-      />
-      <path
-        class="cc-connection-piece cc-connection-piece-5"
-        d="M776.0376 237.3245 C792.4728 234.665 809.0608 241.0934 819.4176 254.1344 C829.7744 267.1744 832.2896 284.7944 825.9824 300.2104 C819.684 315.6272 805.5544 326.4376 789.024 328.4808 C764.1312 331.5576 741.3568 314.124 737.816 289.28 C734.276 264.4352 751.2736 241.3298 776.0376 237.3245 Z"
-      />
-      <path
-        class="cc-connection-piece cc-connection-piece-6"
-        d="M585.3114 458.1952 C616.0854 457.9912 607.8515 480.9176 611.2262 503.8704 C622.3872 579.7872 692.5696 639.2024 768.8648 640.8016 C779.2168 641.0192 789.2104 645.6728 792.1896 656.3352 C793.576 661.2232 792.8648 666.4672 790.2296 670.8112 C786.7464 676.5608 781.9296 679.0968 775.6952 680.7224 C765.388 681.2864 756.3336 680.4968 746.1472 679.2176 C649.192 667.0376 574.9766 585.4512 568.2338 488.3616 C567.2419 474.0824 568.7826 461.4392 585.3114 458.1952 Z"
-      />
-      <path
-        class="cc-connection-piece cc-connection-piece-7"
-        d="M585.3114 498.5192 C616.0854 498.7232 607.8515 475.7968 611.2262 452.844 C622.3872 376.9264 692.5696 317.512 768.8648 315.9128 C779.2168 315.6952 789.2104 311.0416 792.1896 300.3792 C793.576 295.4912 792.8648 290.2464 790.2296 285.9032 C786.7464 280.1536 781.9296 277.6168 775.6952 275.992 C765.388 275.4272 756.3336 276.2176 746.1472 277.4968 C649.192 289.6768 574.9766 371.2624 568.2338 468.352 C567.2419 482.632 568.7826 495.2752 585.3114 498.5192 Z"
-      />
-    </svg>
+          <rect
+            class="cc-connection-hit"
+            x="510"
+            y="115"
+            width="725"
+            height="720"
+            rx="150"
+          />
+          <path
+            class="cc-connection-piece cc-connection-piece-1"
+            d="M1135.8816 172.027 C1152.1216 170.6373 1171.9176 171.4875 1172.0056 192.7085 C1172.0744 209.2283 1145.8704 211.6723 1134.5296 212.514 C1077.0832 216.7824 1027.3984 235.2 983.6976 273.772 C938.6576 312.7336 908.4312 366.048 898.1208 424.716 C895.048 441.9632 894.1544 457.9568 893.0672 475.4512 C891.5856 477.7144 889.0744 480.4904 887.2584 482.624 C870.488 492.228 854.6752 485.3296 854.596 465.0872 C854.0776 333.3016 946.1592 215.7549 1072.5272 181.0347 C1091.972 175.6921 1115.6712 173.6674 1135.8816 172.027 Z"
+          />
+          <path
+            class="cc-connection-piece cc-connection-piece-2"
+            d="M856.0768 494.312 C854.6872 478.072 855.5376 458.276 876.7584 458.188 C893.2784 458.1192 895.7224 484.3232 896.564 495.664 C900.832 553.1104 919.2504 602.7952 957.8224 646.4968 C996.784 691.5368 1050.0976 721.7624 1108.7664 732.0728 C1126.0136 735.1456 1142.0072 736.0392 1159.5008 737.1264 C1161.7648 738.608 1164.5408 741.1192 1166.6736 742.9352 C1176.2784 759.7056 1169.38 775.5184 1149.1368 775.5976 C1017.352 776.116 899.8048 684.0344 865.0848 557.6664 C859.7424 538.2224 857.7176 514.5224 856.0768 494.312 Z"
+          />
+          <path
+            class="cc-connection-piece cc-connection-piece-3"
+            d="M867.228 432.732 C883.6632 430.0728 900.2512 436.5016 910.608 449.5416 C920.9648 462.5824 923.48 480.2024 917.1728 495.6184 C910.8752 511.0352 896.7448 521.8456 880.2144 523.888 C855.3216 526.9648 832.5472 509.532 829.0072 484.688 C825.4664 459.8432 842.464 436.7376 867.228 432.732 Z"
+          />
+          <path
+            class="cc-connection-piece cc-connection-piece-4"
+            d="M776.0376 615.1088 C792.4728 612.4496 809.0608 618.8776 819.4176 631.9184 C829.7744 644.9592 832.2896 662.5792 825.9824 677.9952 C819.684 693.412 805.5544 704.2224 789.024 706.2648 C764.1312 709.3416 741.3568 691.9088 737.816 667.0648 C734.276 642.22 751.2736 619.1144 776.0376 615.1088 Z"
+          />
+          <path
+            class="cc-connection-piece cc-connection-piece-5"
+            d="M776.0376 237.3245 C792.4728 234.665 809.0608 241.0934 819.4176 254.1344 C829.7744 267.1744 832.2896 284.7944 825.9824 300.2104 C819.684 315.6272 805.5544 326.4376 789.024 328.4808 C764.1312 331.5576 741.3568 314.124 737.816 289.28 C734.276 264.4352 751.2736 241.3298 776.0376 237.3245 Z"
+          />
+          <path
+            class="cc-connection-piece cc-connection-piece-6"
+            d="M585.3114 458.1952 C616.0854 457.9912 607.8515 480.9176 611.2262 503.8704 C622.3872 579.7872 692.5696 639.2024 768.8648 640.8016 C779.2168 641.0192 789.2104 645.6728 792.1896 656.3352 C793.576 661.2232 792.8648 666.4672 790.2296 670.8112 C786.7464 676.5608 781.9296 679.0968 775.6952 680.7224 C765.388 681.2864 756.3336 680.4968 746.1472 679.2176 C649.192 667.0376 574.9766 585.4512 568.2338 488.3616 C567.2419 474.0824 568.7826 461.4392 585.3114 458.1952 Z"
+          />
+          <path
+            class="cc-connection-piece cc-connection-piece-7"
+            d="M585.3114 498.5192 C616.0854 498.7232 607.8515 475.7968 611.2262 452.844 C622.3872 376.9264 692.5696 317.512 768.8648 315.9128 C779.2168 315.6952 789.2104 311.0416 792.1896 300.3792 C793.576 295.4912 792.8648 290.2464 790.2296 285.9032 C786.7464 280.1536 781.9296 277.6168 775.6952 275.992 C765.388 275.4272 756.3336 276.2176 746.1472 277.4968 C649.192 289.6768 574.9766 371.2624 568.2338 468.352 C567.2419 482.632 568.7826 495.2752 585.3114 498.5192 Z"
+          />
+        </svg>
 
-
-    <div class="cc-text">
-      <div class="cc-text-top">FEST</div>
-      <div class="cc-text-bottom" aria-live="polite">2026</div>
-    </div>
-  </section>
+        <div class="cc-text">
+          <div class="cc-text-top">FEST</div>
+          <div class="cc-text-bottom" aria-live="polite">2026</div>
+        </div>
+      </section>
     </main>
 
     <script src="assets/p5.min.js" defer></script>
