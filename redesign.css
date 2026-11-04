@@ -1,0 +1,718 @@
+/* ============================================================================
+ * redesign.css — Francisca's visual design, layered over styles.css.
+ *
+ * HOW THE STYLESHEETS STACK (later files win):
+ *   1. styles.css      base layout and structure          (Saber)
+ *   2. animations.css  motion, homepage only              (Shristi)
+ *   3. redesign.css    this file: the current look        (Saber + Francisca)
+ *
+ * Change the LOOK here. Leave styles.css for structure and animations.css for
+ * Shristi's motion, so her pull request stays easy to compare and merge.
+ *
+ * WHERE THINGS ARE (in order):
+ *   1. Fonts
+ *   2. Design tokens
+ *   3. Shared: body, header, footer, labels
+ *   4. Homepage
+ *   5. Event page            (register/)
+ *   6. Inner pages           (events/, events/visible-java/, past-events/, mailing-list/, code-of-conduct/)
+ *   7. Interactive overrides (Shristi's monogram)
+ *   8. Figma lettering hooks
+ *   9. Responsive
+ *  10. Reduced motion
+ *  11. Poster maker
+ *  12. Event recaps
+ *
+ * NOTES
+ *   - Rules are one per line to keep this file short and scannable.
+ *   - Order matters within a section: later rules of equal weight win.
+ *   - Heading sizes live here, NOT in the generated lettering spans, so
+ *     headings stay responsive. See docs/TYPOGRAPHY.md.
+ *   - Colours come from the tokens below wherever possible.
+ *   - To update the design after Francisca sends a new Figma frame, see
+ *     docs/UPDATING.md.
+ * ========================================================================= */
+
+/* --- 1. Fonts ------------------------------------------------------------ */
+/* Self-hosted so the variable width/weight axes work offline. Licences sit next to the files. */
+@font-face { font-family: Anybody; src: url('assets/fonts/Anybody[wdth,wght].ttf') format('truetype'); font-style: normal; font-weight: 100 900; font-stretch: 50% 150%; font-display: swap; }
+@font-face { font-family: Anybody; src: url('assets/fonts/Anybody-Italic[wdth,wght].ttf') format('truetype'); font-style: italic; font-weight: 100 900; font-stretch: 50% 150%; font-display: swap; }
+@font-face { font-family: 'Overpass Mono'; src: url('assets/fonts/OverpassMono[wght].ttf') format('truetype'); font-weight: 300 700; font-display: swap; }
+
+/* --- 2. Design tokens ---------------------------------------------------- */
+/* Overrides the defaults in styles.css. Change a colour here and it updates everywhere. */
+:root {
+ --paper: #edede9;      /* page background */
+ --surface: #f4f4f1;    /* header, tinted sections */
+ --tint: #e5e5e2;       /* subtle fills */
+ --ink: #18181a;        /* text and dark bands */
+ --muted: #62625e;      /* secondary text */
+ --line: #c4c4c0;       /* borders */
+ --soft-line: #dcdcd8;  /* lighter borders */
+ --accent: #2d5bff;     /* blue: buttons, links, some headings */
+ --orange: #f44c2d;     /* upcoming band, event facts */
+ --lime: #c8ff32;       /* mailing list, registration band */
+ --cc-orange: var(--orange);  /* kept: older names used by styles.css */
+ --accent-ink: var(--ink);
+ /* Figma drew the site on a 1440 frame, so 1440 is the measure everything is tuned to and
+    nothing below that width changes. Past it the frame used to simply stop, leaving the
+    header, the hero and every band stranded in the middle of a wide window; now it keeps
+    growing at 90% of the window up to 2000px, so the whole page widens in step and the
+    columns stay aligned with each other. */
+ --page-width: clamp(1440px, 90vw, 2000px);
+ /* Gutter grows with the frame: 4.45% of it, the Figma ratio, still 64px at 1440. */
+ --page-pad: clamp(1.25rem, 4.45vw, calc(var(--page-width) * .0445));
+}
+
+/* --- 3. Shared ----------------------------------------------------------- */
+body { font-family: Anybody, Arial, sans-serif; font-weight: 300; font-kerning: normal; }
+h1,h2,h3,p { overflow-wrap: break-word; }
+button { font: inherit; }
+/* Announcement bar above the header on every page (_data/site.yml → announcement). */
+.announcement-bar { margin: 0; padding: .55rem var(--page-pad); color: var(--ink); background: var(--lime); border-bottom: 1px solid var(--ink); font-size: 13px; line-height: 1.4; text-align: center; }
+.announcement-bar .eyebrow { display: inline; margin: 0 .5rem 0 0; color: var(--ink); }
+.announcement-bar a { margin-left: .35rem; font-weight: 500; color: var(--ink); text-underline-offset: .2em; white-space: nowrap; }
+.announcement-bar a:hover { color: var(--accent); }
+.announcement-bar a:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.site-header { min-height: 56px; background: var(--surface); }
+.site-header nav { font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+.site-header nav a { text-decoration: none; padding-block: .5rem; }
+.site-header nav a:hover { color: var(--accent); text-decoration: underline; }
+.site-header nav a[aria-current="page"] { color: var(--ink); text-decoration: underline; text-underline-offset: .35em; }
+.logo { font-size: 13px; font-weight: 500; letter-spacing: .05em; font-variation-settings: 'wdth' 71; white-space: nowrap; }
+/* Small mono labels: eyebrows, fact labels, section numbers, tags. */
+.eyebrow,.event-facts span,.section-heading > p,.session-time,.tag-row span,.upcoming-facts span,.location-chip span { font-family: 'Overpass Mono', monospace; font-size: 10px; letter-spacing: .07em; }
+.button { font-size: 14px; font-weight: 500; padding: .85rem 1.5rem; }
+.button-light,.button-solid { color: white; background: var(--accent); border-color: var(--accent); }
+.button:hover { filter: brightness(.9); }
+.site-footer { font-size: 12px; border-top: 1px solid var(--line); gap: 1.5rem; }
+.site-footer strong.logo { font-size: 12px; }
+.design-credits { grid-column: 1 / -1; font-size: 11px; }  /* designer credits: keep on every page */
+.organizer { display: flex; align-items: center; gap: .5rem; }
+.icon-links { display: inline-flex; gap: .4rem; }
+.icon-link { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; color: var(--ink); }
+.icon-link:hover { color: var(--accent); }
+.icon-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* --- 4. Homepage --------------------------------------------------------- */
+.home-hero { overflow: visible clip; position: relative; padding-top: clamp(3rem,6.7vw,6rem); padding-bottom: clamp(3rem,6.7vw,6rem); }
+/* Giant italic "CC FEST". 400/1440 of the frame — the Figma ratio, so it holds as the
+   frame grows past 1440 (see §2): 400px at the design width, 500px at a 2000px window. */
+.home-hero-title { position: relative; z-index: 1; font-family: Anybody, sans-serif; font-style: italic; font-weight: 400; font-variation-settings: 'wdth' 71; font-size: clamp(5rem,27.7778vw,calc(var(--page-width) * .2778)); letter-spacing: 0; line-height: .8; white-space: nowrap; margin: 0 0 2.5rem; }
+.hero-rule { position: relative; z-index: 1; margin-bottom: 2.5rem; }
+.home-hero-sub { font-size: clamp(.9rem,1.25vw,18px); line-height: 1.7; max-width: 480px; }
+/* Flush with the window edge, not the frame: past 1440 the frame is centred with a margin each side,
+   so the hero clips only top and bottom and the half-circle reaches back across the left margin. */
+.hero-shape { --shape-w: clamp(65px,20vw,calc(var(--page-width) * .198)); position: absolute; bottom: calc(var(--shape-w) * -1.169); left: min(0px, 50% - 50vw); width: var(--shape-w); height: auto; object-fit: contain; pointer-events: none; }
+/* Upcoming event band (orange) */
+.upcoming-band { background: var(--orange); color: var(--ink); }
+.upcoming-copy > p { color: var(--ink); }
+.upcoming-copy h2 { font-size: clamp(2rem,4.4444vw,4rem); font-weight: 300; letter-spacing: 0; text-transform: uppercase; }
+.upcoming-facts { border: 0; background: #444; }
+.upcoming-facts > div { background: #161614; }
+.upcoming-facts span { color: #ff795f; }
+.upcoming-facts strong { color: white; font-size: 15px; }
+/* About */
+.home-about { grid-template-columns: minmax(220px,340px) minmax(0,1fr); gap: clamp(2rem,6.7vw,6rem); }
+.about-lead h2 { color: var(--accent); font-weight: 700; font-size: clamp(2rem,3.1vw,44px); max-width: 300px; }
+.about-body > p,.welcome-list { font-size: 15px; line-height: 1.75; }
+/* The frame keeps growing past 1440 (see §2) but a line of reading text should not: this
+   column is already 876px there, so hold it at that measure instead of letting it run to
+   nearly 200 characters on a wide monitor. No effect at or below the 1440 design width. */
+.about-body > p { max-width: 55rem; }
+.welcome-block .eyebrow { color: var(--accent); }
+.welcome-list { list-style: none; padding: 0; }
+.welcome-list li { position: relative; padding-left: 1.5rem; }
+.welcome-list li::before { content: '→'; color: var(--accent); position: absolute; left: 0; }
+/* Past events summary (full list lives on past-events/) */
+#past-events { background: var(--surface); border: 0; }
+#past-events .section-heading { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: baseline; }
+#past-events .section-heading h2 { font-size: clamp(2rem,3vw,40px); font-weight: 700; letter-spacing: -.03em; }
+#past-events .section-heading div > p { display: none; }
+.location-chip { min-width: 0; background: var(--paper); padding: .625rem 1rem; }
+.location-chip strong { font-size: 14px; font-weight: 600; }
+.location-chip span { font-size: 9px; }
+/* Mailing list strip (lime) */
+.mailing-section { background: var(--lime); display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; padding-inline: max(var(--page-pad), calc((100% - var(--page-width)) / 2 + var(--page-pad))); }
+.mailing-section .section-heading { display: block; margin: 0; padding: 0; border: 0; }
+.mailing-section h2 { color: #8f260f; font-size: clamp(1.75rem,3vw,36px); font-weight: 600; }
+.mailing-section .section-heading div > p { display: none; }
+.mailing-body { margin: 0; align-self: center; color: var(--ink); font-size: 15px; }
+.mailing-body > p { margin: 0; }
+/* A smaller copy of the mailing-list/ sign-up form. The .mailing-section prefix
+ * beats the wider .signup-embed in section 6, where the shared EmailOctopus
+ * overrides live too. */
+.mailing-section .signup-embed { margin-top: .875rem; max-width: 340px; }
+.mailing-more { margin-top: .75rem; font-size: 14px; }
+.mailing-body noscript p { margin: 0; }
+/* Code of conduct summary (full text lives on code-of-conduct/) */
+#code-of-conduct { background: var(--surface); border: 0; }
+#code-of-conduct > .page-width { display: grid; grid-template-columns: minmax(190px,.5fr) minmax(0,1fr); gap: 5rem; }
+#code-of-conduct .section-heading { display: block; border: 0; padding: 0; margin: 0; }
+#code-of-conduct .section-heading div > p { display: none; }
+#code-of-conduct h2 { font-size: clamp(2rem,3vw,36px); line-height: 1; max-width: 220px; margin-top: .75rem; font-weight: 300; }
+.coc-body { position: relative; }
+.coc-body p { color: var(--accent); font-weight: 400; }
+.community-shape { position: absolute; left: -4.5rem; top: 1rem; width: 70px; height: 70px; object-fit: contain; }
+
+/* --- 5. Event page (register/) ------------------------------------------- */
+/* Follows Figma frame 251:732. Speakers, sessions, and registration are not
+   confirmed, so those areas keep honest "to be announced" copy in her layouts.
+   Replace that copy when details are confirmed — see docs/UPDATING.md. */
+.event-page { background: var(--surface); }
+.event-page .section { padding-block: clamp(3.5rem,6.1vw,88px); }
+/* Hero. The long rule in the title is Francisca's blank date, typed as underscores. */
+.hero { padding-block: clamp(3.5rem,6.1vw,88px) clamp(3rem,5.6vw,80px); }
+.hero > .eyebrow { color: #b12b14; letter-spacing: .08em; }  /* darker than Figma's orange for legibility on paper */
+.hero h1 { margin: 1.5rem 0; font-size: clamp(2.6rem,5vw,72px); font-weight: 300; text-transform: uppercase; max-width: 8.7em; letter-spacing: 0; line-height: 1.08; }
+.hero-summary { margin-bottom: 1.5rem; color: var(--muted); font-size: 18px; font-weight: 300; }
+/* Facts strip (orange). NOTE: white on orange is ~3.3:1 — below WCAG AA. As designed; flagged with Francisca. */
+.event-facts { background: var(--orange); border: 0; }
+.facts-grid > div,.facts-grid > div:first-child { border: 0; padding-inline: 0; }
+.event-facts span { color: #161614; font-size: 11px; letter-spacing: .06em; }
+.facts-grid strong { color: #fff; font-size: 20px; font-weight: 500; }
+/* Numbered section headings: "01" beside the title. */
+.event-page .section-heading { grid-template-columns: auto minmax(0,1fr); column-gap: clamp(1rem,3.2vw,46px); margin-bottom: clamp(2rem,3.9vw,56px); padding-bottom: 0; border: 0; }
+.event-page .section-heading > p { padding-top: .9rem; color: var(--muted); font-size: 13px; white-space: nowrap; }
+.event-page .section-heading div > p { margin-top: .6rem; color: var(--muted); font-size: 16px; }
+.event-page .section-heading h2 { font-weight: 700; font-size: clamp(1.75rem,4.5vw,36px); letter-spacing: 0; }
+/* Keynotes: lime shape, then one card per speaker. */
+.keynote-layout { display: grid; grid-template-columns: minmax(120px,210px) repeat(2,minmax(0,1fr)); gap: clamp(1.5rem,2.6vw,37px); align-items: start; }
+.keynote-layout > img { width: 100%; height: 200px; object-fit: contain; transform: rotate(-110.06deg); }
+.keynote-layout .keynote-card { display: block; padding: 0; background: none; border: 0; }  /* resets the older card styling in styles.css */
+.keynote-card .eyebrow { font-size: 11px; }
+.keynote-card h3 { margin: .6rem 0; font-size: 24px; font-weight: 700; line-height: 1.2; }
+.keynote-card p { max-width: 500px; margin: 0; color: var(--muted); font-size: 15px; }
+.keynote-card .button { margin-top: 1.25rem; }
+/* Links inside bios ([name](url) in the CMS): ink on the grey text so they read as links. */
+.keynote-card p a,.presenter-bio p a { color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
+.keynote-card p a:hover,.presenter-bio p a:hover { color: var(--accent); }
+/* A keynote's photo takes the next column beside its bio. The source is landscape, so crop to a tall frame on the person. */
+.keynote-layout > .keynote-photo { display: block; width: 100%; max-width: 420px; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 43% 30%; transform: none; }
+/* Once a speaker has a photo, each speaker gets their own row: bio in the middle column, photo (if any) beside it. */
+.keynote-layout:has(.keynote-photo) > .keynote-card { grid-column: 2; }
+.keynote-layout:has(.keynote-photo) > .keynote-photo { grid-column: 3; }
+/* Sessions: one .session-row per session (time / presenter / details). */
+.session-row { display: grid; grid-template-columns: 125px 220px minmax(0,500px); gap: 28px; padding-block: 28px; border-top: 1px solid #dadad7; }
+.session-row .session-time { margin: 0; color: var(--accent); font-size: 12px; letter-spacing: 0; text-transform: none; }
+.session-presenter .eyebrow { font-size: 10px; }
+.session-presenter strong { display: block; margin-top: 6px; font-size: 15px; font-weight: 500; }
+.session-row .tag-row { margin-bottom: 10px; }
+.session-row .tag-row span { padding: 5px 10px; color: var(--accent); background: #dadad7; border: 0; border-radius: 3px; font-size: 12px; letter-spacing: 0; text-transform: none; }
+.session-row h3 { margin: 0 0 10px; font-size: 18px; font-weight: 700; }
+.session-row p { margin: 0; color: var(--muted); font-size: 14px; }
+.session-row-people { grid-template-columns: 220px minmax(0,560px); }  /* no time column: the day's timings live in the Schedule section */
+/* Schedule: the day in order, one block per part (keynote, round, panel, closing) with Pacific, Eastern and (schedule.js) the visitor's own time.
+   schedule-explorer.js adds the tools row and My schedule; without it everything below is plain content. */
+.schedule-zone { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 0 0 1rem; font-size: 14px; }
+.schedule-zone[hidden] { display: none; }
+.schedule-zone select { padding: .45rem .6rem; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 0; }
+.schedule-tools { display: grid; gap: 14px; margin: 0 0 20px; }
+.schedule-tools[hidden] { display: none; }
+.schedule-tools .button { justify-self: start; }
+.schedule-status { min-height: 1.4em; margin: 0 0 8px; color: var(--muted); font-size: 14px; }
+.schedule-mine { max-width: 780px; margin: 0 0 28px; padding: 18px 20px; background: var(--paper); border: 1px solid var(--ink); }
+.schedule-mine h3 { margin: 0 0 8px; font-size: 18px; }
+.schedule-mine ul { margin: 0 0 12px; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 14px; }
+.schedule-mine a { color: var(--accent); }
+.schedule-mine-hint,.schedule-note { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+.schedule-mine-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 8px; }
+.schedule-blocks { list-style: none; margin: 0; padding: 0; }
+.schedule-block { padding-block: 24px; border-top: 1px solid #c4c4c0; scroll-margin-top: 80px; }
+.schedule-block-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; margin-bottom: 14px; }
+.schedule-block-head h3 { margin: 0; font-size: 20px; }
+.schedule-times { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; font-size: 14px; font-variant-numeric: tabular-nums; }
+.schedule-times small { color: var(--muted); font-size: 12px; }
+.schedule-times .schedule-local { color: var(--accent); }
+.schedule-times .schedule-local[hidden] { display: none; }
+.schedule-people { margin: 0; font-size: 16px; }
+.schedule-people a { font-weight: 700; }
+.schedule-people small,.schedule-note small { color: var(--muted); }
+.session-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; align-items: stretch; }
+.session-card { display: flex; flex-direction: column; gap: 10px; padding: 16px; background: var(--paper); border: 1px solid var(--line); }
+.session-card[hidden],.schedule-pending[hidden] { display: none; }
+.session-card.is-first { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+.session-card.is-second { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.session-card.is-maybe { border-color: var(--accent); border-style: dashed; }
+.session-card-panel { display: grid; grid-template-columns: minmax(240px, 360px) minmax(0, 1fr); column-gap: clamp(24px, 5vw, 72px); align-items: start; max-width: none; }
+.session-card-panel > * { grid-column: 1; }
+.session-card-panel .session-teaser { grid-column: 2; grid-row: 1 / span 4; margin: 0; padding-top: 4px; color: var(--ink); font-size: clamp(16px, 1.4vw, 20px); line-height: 1.5; }
+.keynote-card { scroll-margin-top: 80px; }
+.session-card .tag-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.session-card .tag-row span { padding: 4px 9px; color: var(--accent); background: #dadad7; border-radius: 3px; font-family: 'Overpass Mono', monospace; font-size: 11px; }
+.session-card h4 { margin: 0; font-size: 17px; line-height: 1.25; overflow-wrap: anywhere; }
+.session-card .presenter-list { margin: 0; }
+.session-card p { margin: 0 0 8px; color: var(--muted); font-size: 14px; }
+.session-more > summary { color: var(--accent); font-size: 14px; cursor: pointer; }
+.session-more[open] > summary { margin-bottom: 8px; }
+.session-pref { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+.session-pref button { padding: 6px 10px; font: inherit; font-size: 13px; color: var(--ink); background: var(--paper); border: 1px solid var(--ink); border-radius: 0; cursor: pointer; }
+.session-pref button:hover { background: #dadad7; }
+.session-pref button[aria-pressed="true"] { color: var(--paper); background: var(--ink); }
+.session-pref button[data-pref="first"][aria-pressed="true"] { background: var(--accent); border-color: var(--accent); }
+.session-pref button[aria-pressed="true"]::before { content: "✓"; margin-right: .35em; }
+.session-pref button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.schedule-mine-maybe { display: block; color: var(--muted); font-size: 13px; }
+.schedule-empty { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: 14px; }
+.schedule-empty[hidden] { display: none; }
+.schedule-pending { margin-top: 12px; padding-top: 24px; border-top: 1px solid #c4c4c0; }
+.schedule-pending h3 { margin: 0 0 6px; font-size: 20px; }
+.schedule-pending > p { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+@media (max-width: 650px) { .session-grid,.session-card-panel { grid-template-columns: minmax(0, 1fr); } .session-card-panel .session-teaser { grid-column: 1; grid-row: auto; } .schedule-block-head { display: block; } .schedule-times { margin-top: 6px; } }
+/* Presenters: photo and name in the middle column; bios fold away under the description. */
+.presenter-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 12px; }
+.presenter-list li { display: grid; grid-template-columns: 56px minmax(0,1fr); gap: 10px; align-items: center; }
+.presenter-list img,.presenter-initial { width: 56px; height: 56px; object-fit: cover; border-radius: 50%; background: #dadad7; }
+.presenter-initial { display: grid; place-items: center; font-size: 20px; font-weight: 700; color: var(--accent); }
+.presenter-list strong { display: block; margin: 0; font-size: 15px; font-weight: 500; }
+.presenter-list strong a { color: inherit; }
+.presenter-list small { display: block; color: var(--muted); font-size: 12px; }
+.session-details > p + p { margin-top: 10px; }
+.presenter-bio { margin-top: 10px; font-size: 14px; }
+.presenter-bio summary { color: var(--accent); cursor: pointer; }
+.presenter-bio p { margin-top: 6px; }
+/* Registration band (lime). These rules follow the section-heading ones above on purpose. */
+.registration-band { background: var(--lime); }
+.registration-band .section-heading > p { color: var(--muted); }
+.registration-band .section-heading h2 { color: var(--accent); }
+.registration-band .section-heading div > p { color: var(--accent); font-weight: 500; }
+/* Dashed box standing in for the Eventbrite widget until there is an event id. */
+.embed-notice { display: grid; justify-items: center; gap: 12px; padding: clamp(1.5rem,4vw,2.5rem); text-align: center; background: rgba(45,91,255,.15); border: 1px dashed #dadad7; }
+.embed-notice .eyebrow { color: #3f3f3b; font-size: 11px; }
+.embed-notice h3 { margin: 0; font-size: 22px; font-weight: 700; }
+.embed-notice p { max-width: 460px; margin: 0; color: var(--ink); font-size: 14px; }
+/* Registration garden under the Register box (registration-garden.js; counts in _data/registration_garden.json). */
+.registration-garden { margin: 2.5rem 0 0; }
+.garden-count { margin: 0 0 .6rem; color: var(--ink); font-family: 'Overpass Mono', monospace; font-size: 13px; letter-spacing: .03em; }
+.garden-count strong { color: var(--accent); font-family: Anybody, Arial, sans-serif; font-size: 26px; font-weight: 700; letter-spacing: 0; }
+.garden-canvas { display: block; width: 100%; height: 220px; }
+.garden-canvas[hidden] { display: none; }
+.registration-garden figcaption { margin: .6rem 0 0; color: #3f3f3b; font-size: 14px; }
+@media (max-width: 700px) { .garden-canvas { height: 170px; } }
+/* Luma's registration form in a dialog (registration.js). Closed, the browser keeps it display:none. */
+.registration-dialog { width: min(1000px, 100% - 2rem); height: min(900px, 100dvh - 2rem); max-width: none; max-height: none; padding: 0; color: var(--ink); background: var(--surface); border: 1px solid var(--ink); }
+.registration-dialog[open] { display: grid; grid-template-rows: auto minmax(0,1fr) auto; }
+.registration-dialog::backdrop { background: rgba(24,24,26,.6); }
+.registration-dialog-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem 1rem; background: var(--lime); border-bottom: 1px solid var(--ink); }
+.registration-dialog-bar .eyebrow { margin: 0; color: var(--ink); font-size: 11px; }
+.registration-dialog-close { padding: .5rem 1rem; }
+.registration-dialog iframe { display: block; width: 100%; height: 100%; border: 0; background: #fff; }
+.registration-dialog-note { margin: 0; padding: .6rem 1rem; color: var(--muted); font-size: 13px; border-top: 1px solid var(--soft-line); }
+body:has(.registration-dialog[open]) { overflow: hidden; }
+
+/* Floating "Upcoming" reminder on every page while registration is open (event-banner.js). */
+.event-banner { position: fixed; right: 1rem; bottom: 1rem; z-index: 50; display: flex; align-items: center; gap: .75rem; max-width: calc(100% - 2rem); padding: .45rem .45rem .45rem 1rem; color: var(--ink); background: var(--lime); border: 1px solid var(--ink); font-size: 14px; }
+.event-banner p { margin: 0; }
+.event-banner .eyebrow { display: inline; margin: 0 .4rem 0 0; color: var(--ink); font-size: 11px; }
+.event-banner .button { padding: .55rem 1.1rem; white-space: nowrap; }
+.event-banner-close { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0; color: var(--ink); background: none; border: 0; cursor: pointer; }
+.event-banner-close[hidden] { display: none; }
+.event-banner-close:focus-visible,.event-banner .button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.event-banner[hidden] { display: none; }  /* its display: flex would otherwise beat the hidden attribute */
+.event-banner.is-tucked { visibility: hidden; }
+body:has(> .event-banner:not([hidden])) .site-footer { padding-bottom: 5.5rem; }  /* the reminder never sits on the credits */
+/* Blue half-circle sitting on the history band, exported from Figma. */
+.history-shape { display: flex; justify-content: center; background: var(--surface); }
+.history-shape img { display: block; width: 185px; height: auto; }
+.event-page .history-note { display: flex; align-items: center; min-height: 80px; padding-block: 1rem; background: #1a1a18; }
+.event-page .history-note-inner p { color: #e5e5e0; font-weight: 300; }
+.event-page .history-note-inner strong { color: #e5e5e0; font-size: 18px; font-weight: 700; text-transform: uppercase; }
+.event-page .history-note-inner .caps { text-transform: uppercase; }
+.event-page .history-note-inner b { font-weight: 400; }
+.event-page .site-footer strong.logo { font-size: 16px; }
+
+/* How to join (Zoom Events), under Registration. */
+.join-steps { max-width: 760px; margin: 0; padding-left: 1.4rem; border-top: 1px solid var(--line); }
+.join-steps li { padding: 1rem 0 1rem .4rem; border-bottom: 1px solid var(--line); font-size: 17px; }
+.join-steps li::marker { font-family: 'Overpass Mono', monospace; font-size: 13px; color: var(--muted); }
+.join-steps a,.join-help a { color: var(--accent); }
+.join-help { margin: 1.5rem 0 0; color: var(--muted); }
+/* Timeline beside the steps (_data/register.yml → how_to_join.timeline): icon, when, title, body, with dashed arrows
+   between steps and the day's schedule (_data/schedule.yml) under the last one. Below 1100px it follows the steps. */
+.join-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; }
+.join-timeline { max-width: 420px; margin: 0; padding: 0; list-style: none; }
+.join-timeline-step { position: relative; display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: 1rem; padding-bottom: 2.25rem; }
+.join-timeline-step:last-child { padding-bottom: 0; }
+.join-timeline-step > * { grid-column: 2; }
+.join-timeline-icon { grid-column: 1; grid-row: 1 / span 4; display: grid; place-items: center; width: 48px; height: 48px; box-sizing: border-box; border: 1px solid var(--ink); border-radius: 50%; }
+.join-timeline-icon-1 { color: var(--ink); background: var(--lime); }
+.join-timeline-icon-2 { color: #fff; background: var(--accent); border-color: var(--accent); }
+.join-timeline-icon-3 { color: #fff; background: var(--ink); }
+.join-timeline-icon-4 { background: var(--surface); }
+.join-timeline-icon svg,.join-timeline-icon img { display: block; }
+.join-timeline-step:not(:last-child)::before { content: ""; position: absolute; top: 56px; bottom: 10px; left: 23px; border-left: 1.5px dashed var(--ink); }
+.join-timeline-step:not(:last-child)::after { content: ""; position: absolute; bottom: 8px; left: 19px; width: 8px; height: 8px; border-right: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); transform: rotate(45deg); }
+.join-timeline-when { margin: .3rem 0 .3rem; color: var(--muted); font-family: 'Overpass Mono', monospace; font-size: 11px; letter-spacing: .07em; text-transform: uppercase; }
+.join-timeline-title { margin: 0; font-size: 20px; font-weight: 600; line-height: 1.2; }
+.join-timeline-body { margin: .35rem 0 0; color: var(--muted); font-size: 15px; }
+.join-day { margin-top: 1rem; }
+.join-day-keynote { --chip: var(--orange); }
+.join-day-workshops { --chip: var(--accent); }
+.join-day-panel { --chip: var(--lime); }
+.join-day-other { --chip: var(--line); }
+.join-day-bar { display: flex; gap: 3px; height: 10px; }
+.join-day-bar span { flex-basis: 0; background: var(--chip); border-radius: 2px; }
+.join-day-list { margin: .75rem 0 0; padding: 0; font-size: 14px; list-style: none; }
+.join-day-list li { display: flex; align-items: baseline; gap: .55rem; padding: .15rem 0; }
+.join-day-list li::before { content: ""; flex: none; width: 8px; height: 8px; background: var(--chip); border-radius: 50%; }
+.join-day-bar .join-day-panel,.join-day-list .join-day-panel::before { box-shadow: inset 0 0 0 1px var(--ink); }  /* lime alone is too faint on paper */
+.join-day-time { flex: none; width: 17ch; color: var(--muted); font-family: 'Overpass Mono', monospace; font-size: 12px; }  /* fits "11:00 am–12:00 pm" */
+@media (min-width: 1100px) { .join-layout { grid-template-columns: minmax(0, 760px) minmax(300px, 400px); column-gap: clamp(3rem, 7vw, 8rem); align-items: start; } .join-timeline { margin-top: .4rem; } }
+
+/* --- 6. Inner pages ------------------------------------------------------ */
+/* events/, past-events/, mailing-list/, code-of-conduct/ — all <body class="inner-page …">. */
+.inner-page { background: var(--surface); }
+.hero.page-hero { padding-block: clamp(3.5rem,7vw,6rem) clamp(2.5rem,5vw,4rem); }
+.hero.page-hero h1 { margin: 1rem 0 1.5rem; font-size: clamp(2.75rem,7vw,88px); font-weight: 700; line-height: 1; letter-spacing: -.03em; text-transform: none; max-width: 900px; }
+.page-hero .hero-summary { max-width: 640px; color: var(--muted); }
+.inner-page .section-heading h2 { font-weight: 700; font-size: clamp(1.75rem,4.5vw,36px); letter-spacing: -.02em; }
+/* events/: one card per upcoming event; add .event-card-orange to feature one. */
+.event-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.5rem; }
+.event-card { display: grid; grid-template-columns: minmax(0,1fr) minmax(220px,300px); gap: clamp(1.5rem,4vw,3rem); padding: clamp(1.5rem,4vw,2.5rem); background: var(--paper); border: 1px solid var(--line); }
+.event-card h3 { margin: .75rem 0; font-size: clamp(1.6rem,3vw,36px); font-weight: 600; line-height: 1.1; }
+.event-card p { max-width: 620px; color: var(--muted); }
+.event-card .button { margin-top: .5rem; }
+.event-card dl { margin: 0; display: grid; gap: 1rem; align-content: start; }
+.event-card dt { font-family: 'Overpass Mono', monospace; font-size: 10px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.event-card dd { margin: .2rem 0 0; font-size: 17px; font-weight: 500; }
+.event-card-orange { background: var(--orange); border-color: var(--orange); }
+.event-card-orange p,.event-card-orange .eyebrow,.event-card-orange dt { color: var(--ink); }
+/* past-events/: one row per event, newest first. */
+.past-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.past-row { display: grid; grid-template-columns: 9rem 12rem minmax(0,1fr); gap: .25rem 2rem; align-items: baseline; padding: 1.1rem 0; border-bottom: 1px solid var(--line); }
+.past-row time { font-family: 'Overpass Mono', monospace; font-size: 13px; }
+.past-place { font-weight: 600; }
+.past-row a,.past-title { font-size: 17px; }
+.past-row a { color: var(--accent); }
+/* Past Events posters: a uniform frame so posters of any shape line up; the whole poster always shows. */
+.poster-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,220px),1fr)); gap: 2rem 1.5rem; margin: 0; padding: 0; list-style: none; }
+.poster-grid figure { margin: 0; }
+.poster-grid img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: contain; background: #e2e2dd; }
+.poster-grid figcaption { margin-top: .6rem; font-size: 14px; color: var(--muted); }
+.poster-grid figcaption time { font-family: 'Overpass Mono', monospace; font-size: 13px; color: var(--ink); }
+.poster-credit { display: block; }
+/* mailing-list/: lime panel. EmailOctopus's own sign-up form loads into
+ * .signup-embed when _data/site.yml supplies a form id; without JavaScript, and
+ * with nothing configured, the panel asks people to email instead. */
+.signup-panel { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: clamp(2rem,6vw,5rem); padding: clamp(2rem,5vw,4rem); background: var(--lime); }
+.signup-panel h2 { margin: .75rem 0 1rem; color: #8f260f; font-size: clamp(1.6rem,3vw,36px); font-weight: 600; line-height: 1.1; }
+.signup-panel p { color: var(--ink); }
+.signup-list { margin: .75rem 0 0; padding-left: 1.25rem; display: grid; gap: .75rem; font-size: 15px; line-height: 1.6; }
+.signup-note { max-width: 640px; margin-top: 1.5rem; color: var(--muted); font-size: 14px; }
+.signup-embed { margin-top: 1.25rem; max-width: 420px; }
+/* EmailOctopus injects its form into our page, so it takes our styling rather
+ * than arriving purple. Their own custom properties are the supported hook; the
+ * .signup-panel / .mailing-section prefix is only there to outweigh their
+ * stylesheet, which they inject after ours. These rules cover both the panel
+ * here and the homepage's smaller copy (section 4). Leave the "Powered by
+ * EmailOctopus" line alone: the free plan requires it. */
+.signup-panel .signup-embed .emailoctopus-form,.mailing-section .signup-embed .emailoctopus-form { --button-colour: var(--accent); --button-text-colour: #fff; --field-border-colour: var(--ink); --label-colour: var(--ink); --font-family: inherit; }
+.signup-panel .signup-embed .emailoctopus-form .form-control,.signup-panel .signup-embed .emailoctopus-form input[type="submit"].btn,.mailing-section .signup-embed .emailoctopus-form .form-control,.mailing-section .signup-embed .emailoctopus-form input[type="submit"].btn { border-radius: 0; padding: .85rem 1rem; font-size: 16px; }
+.signup-panel .signup-embed .emailoctopus-form input[type="submit"].btn,.mailing-section .signup-embed .emailoctopus-form input[type="submit"].btn { width: auto; padding: .85rem 1.5rem; border: 0; font-weight: 600; cursor: pointer; }
+/* The homepage copy is the same form at a smaller size. */
+.mailing-section .signup-embed .emailoctopus-form .form-control,.mailing-section .signup-embed .emailoctopus-form input[type="submit"].btn { padding: .6rem .75rem; font-size: 14px; }
+.mailing-section .signup-embed .emailoctopus-form input[type="submit"].btn { padding: .6rem 1.1rem; }
+.mailing-section .signup-embed .mastfoot { font-size: 11px; }
+/* Their footer line centres itself; left-align it so the strip has one left edge. */
+.mailing-section .signup-embed .text-center,.mailing-section .signup-embed .mastfoot,.mailing-section .signup-embed .mastfoot .inner { text-align: left; }
+/* code-of-conduct/: sticky contents list beside long-form text. */
+.coc-layout { display: grid; grid-template-columns: minmax(180px,240px) minmax(0,1fr); gap: clamp(2rem,6vw,6rem); align-items: start; }
+.coc-toc { position: sticky; top: 1.5rem; }
+.coc-credit { margin-top: 2.5rem; padding-top: 1rem; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
+.coc-toc ol { list-style: none; margin: .75rem 0 0; padding: 0; display: grid; gap: .6rem; font-size: 14px; }
+.prose { max-width: 780px; font-size: 16px; line-height: 1.75; }
+.prose h2 { margin: 3.5rem 0 1rem; color: var(--accent); font-size: clamp(1.5rem,2.6vw,30px); font-weight: 600; line-height: 1.15; scroll-margin-top: 1.5rem; }
+.prose h2:first-child { margin-top: 0; }
+.prose h3 { margin: 0 0 .75rem; font-size: 18px; font-weight: 600; }
+.prose ul,.prose ol { padding-left: 1.25rem; }
+.prose li + li { margin-top: .5rem; }
+.do-dont { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 1.5rem; }
+.contact-card { margin: 1.5rem 0; padding: 1.5rem; background: var(--paper); border: 1px solid var(--line); }
+.contact-card p { margin: .35rem 0; }
+/* events/visible-java/: a camp page. Reuses the event page's orange facts band and the lime signup panel. */
+.hero > .eyebrow a { color: inherit; }
+.camp-intro { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,420px); gap: clamp(2rem,6vw,5rem); align-items: center; }
+.camp-intro .prose h2 { margin-top: .75rem; }
+.camp-intro .prose h3 { margin-top: 2rem; }
+.camp-code { margin: 0; padding: 1.5rem; color: #f4f4f1; background: var(--ink); overflow-x: auto; }
+.camp-code figcaption { margin-bottom: 1rem; color: var(--lime); font-family: 'Overpass Mono', monospace; font-size: 12px; }
+.camp-code pre { margin: 0; font-family: 'Overpass Mono', monospace; font-size: 14px; line-height: 1.6; }
+.camp-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 1.5rem; counter-reset: step; }
+.camp-steps > li { padding: 1.5rem; background: var(--paper); border: 1px solid var(--line); }
+.camp-steps:not(.camp-steps-plain) > li:not(.camp-step-optional)::before { counter-increment: step; content: "Session 0" counter(step); display: block; margin-bottom: .75rem; color: var(--accent); font-family: 'Overpass Mono', monospace; font-size: 11px; letter-spacing: .07em; text-transform: uppercase; }
+.camp-step-optional { border-style: dashed; }
+.camp-step-optional::before { content: "Optional"; display: block; margin-bottom: .75rem; color: var(--muted); font-family: 'Overpass Mono', monospace; font-size: 11px; letter-spacing: .07em; text-transform: uppercase; }
+.camp-steps h3 { margin: 0 0 .5rem; font-size: 18px; font-weight: 600; line-height: 1.25; }
+.camp-steps p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
+.camp-steps code { font-family: 'Overpass Mono', monospace; font-size: .9em; }
+.camp-subhead { margin: 3rem 0 1.25rem; font-size: clamp(1.4rem,3vw,26px); font-weight: 600; }
+.camp-facts { margin: 0; display: grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); border-top: 1px solid var(--line); }
+.camp-facts > div { padding: 1.1rem 1.5rem 1.1rem 0; border-bottom: 1px solid var(--line); }
+.camp-facts dt { font-family: 'Overpass Mono', monospace; font-size: 10px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.camp-facts dd { margin: .3rem 0 0; font-size: 17px; font-weight: 500; }
+.camp-faq { max-width: 820px; border-top: 1px solid var(--line); }
+.camp-faq details { border-bottom: 1px solid var(--line); }
+.camp-faq summary { padding: 1.1rem 0; font-size: 18px; font-weight: 600; cursor: pointer; }
+.camp-faq details p { margin: 0 0 1.25rem; color: var(--muted); max-width: 680px; }
+
+/* --- 7. Interactive overrides (Shristi's monogram) ----------------------- */
+/* Host-side only: her artwork stays in animations.css and the scripts listed in interaction.js.
+   Her stage is 95dvh tall and each mode uses all of it, so don't shorten it here (her PR #1 note). */
+.anim-stage { width: 100%; border: 0; }  /* 100%, not her 100vw, which overflows beside a scrollbar */
+/* Her Connection layer is only as tall as its width allows, pinned to the top: at the size she recorded
+   that is the whole stage, but on phones it sits under the mode buttons. Full height centres it everywhere. */
+.fx-connection-canvas { width: 100%; height: 100%; }
+/* Without JavaScript the mode buttons are hidden and motion is frozen. */
+html:not(.js) .modes-list,html:not(.js) .stage-intro { display: none; }
+html:not(.js) .anim-stage * { animation-play-state: paused !important; transition: none !important; }
+/* Keep the static monogram visible if p5.js cannot load. */
+.anim-stage:not(.canvas-ready)[data-mode="change"] .cc-path { opacity: 1; }
+/* Her sketch clears to #f5f5f2, lighter than --paper; darken lets the page colour show instead of a pale box. */
+.fx-change canvas { mix-blend-mode: darken; }
+
+/* --- 8. Figma lettering hooks -------------------------------------------- */
+/* The <span data-figma-run> elements are generated by scripts/sync-typography.cjs
+   from design/figma-typography.json. Don't hand-edit them; see docs/TYPOGRAPHY.md. */
+[data-figma-node] { font-synthesis: none; }  /* never fake a weight the font doesn't have */
+[data-figma-run] { font-kerning: normal; }
+.logo[data-figma-node="251:734"] { font-size: 16px; }  /* event page header logo is larger in Figma */
+
+/* --- 9. Responsive ------------------------------------------------------- */
+@media (max-width: 900px) {
+ /* Homepage */
+ .home-about { grid-template-columns: 1fr; }
+ .upcoming-facts { max-width: 100%; }
+ #code-of-conduct > .page-width { grid-template-columns: 1fr; gap: 2rem; }
+ .community-shape { position: static; float: right; margin: 0 0 1rem 1rem; }
+ .mailing-section { grid-template-columns: 1fr; gap: 1.5rem; }
+ .site-footer { grid-template-columns: 1fr; }
+ /* Shrink the half-circle smoothly, never past the left edge of the centred 480px tagline. */
+ .hero-shape { --shape-w: clamp(65px, min(20vw, 50vw - 240px - 1rem), 285px); }
+ /* Event page */
+ .keynote-layout { grid-template-columns: 1fr 1fr; }
+ .keynote-layout > img:not(.keynote-photo) { grid-column: 1 / -1; width: 140px; height: 140px; }
+ .keynote-layout:has(.keynote-photo) > .keynote-card { grid-column: 1; }
+ .keynote-layout:has(.keynote-photo) > .keynote-photo { grid-column: 2; }
+ .session-row { grid-template-columns: 125px minmax(0,1fr); }
+ .session-row .session-time { grid-column: auto; }  /* cancels a wider rule in styles.css */
+ .session-row .session-details { grid-column: 1 / -1; }
+ .session-row-people { grid-template-columns: minmax(0,1fr); }
+ /* Inner pages */
+ .event-card,.signup-panel,.coc-layout,.do-dont,.camp-intro { grid-template-columns: 1fr; }
+ .coc-toc { position: static; }
+}
+@media (max-width: 650px) {
+ /* Homepage */
+ .site-header nav { gap: 0 1rem; font-size: 11px; justify-content: flex-start; }
+ .site-header nav a { display: inline-flex; align-items: center; min-height: 44px; padding-block: 0; }  /* comfortable touch targets */
+ .home-hero-title { font-size: 24vw; }
+ .home-hero-sub { max-width: 280px; }
+ .home-hero { padding-bottom: 5.5rem; }  /* room for the half-circle under the tagline */
+ #past-events .section-heading { flex-direction: column; gap: .5rem; }
+ /* Event page */
+ .keynote-layout { grid-template-columns: 1fr; }
+ .keynote-layout > img:not(.keynote-photo) { width: 110px; height: 110px; }
+ .keynote-layout > .keynote-photo { max-width: 320px; }
+ .keynote-layout:has(.keynote-photo) > .keynote-card,.keynote-layout:has(.keynote-photo) > .keynote-photo { grid-column: auto; }
+ .session-row { display: flex; flex-direction: column; gap: .75rem; }  /* flex avoids stray grid columns */
+ .event-page .section-heading { column-gap: 1rem; }
+ .history-shape img { width: 120px; }
+ .facts-grid { gap: 1rem; }
+ .facts-grid strong { font-size: 17px; }
+ .registration-dialog { width: 100%; height: 100dvh; border: 0; }  /* the whole screen on phones */
+ /* Schedule rows stack: the title, then one labelled line per time zone. */
+ .event-banner { right: .75rem; bottom: calc(.75rem + env(safe-area-inset-bottom)); left: .75rem; max-width: none; justify-content: space-between; }
+ .event-banner .eyebrow,.event-banner-date { display: none; }
+ /* Inner pages */
+ .past-row { grid-template-columns: 1fr; }
+ .poster-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.5rem 1rem; }
+ .poster-grid figcaption { font-size: 13px; }
+ /* Interactive */
+ .anim-stage { min-height: 540px; height: 540px; }
+ .stage-intro-more { display: none; }
+ /* Too narrow for the labels inside the C gaps, so each sits just under its C, centred on it.
+    The offsets are the C centres from her monogram artwork, as fractions of --mono-w. */
+ .cc-text { top: calc(50% + .2882 * var(--mono-w) + .5rem); bottom: auto; transform: translateX(-50%); text-align: center; font-size: 14px; }
+ .cc-text-left { left: calc(50% - .2118 * var(--mono-w)); }
+ .cc-text-right { left: calc(50% + .2974 * var(--mono-w)); right: auto; }
+}
+
+/* --- 10. Reduced motion -------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+ .anim-stage *, .anim-stage *::before, .anim-stage *::after { animation: none !important; transition: none !important; }
+ .anim-stage-main[data-mode="creative-commons"] { clip-path: none; }
+ /* interaction.js stops the p5 canvas, so Change shows the static monogram; no confetti; the scribble shows finished. */
+ .anim-stage[data-mode="change"] .cc-path { opacity: 1; }
+ .fx-change,.fx-confetti { display: none !important; }
+ .anim-stage .cc-scribble { mask: none; }
+}
+
+/* --- 11. Poster maker (host-owned; artwork is a still frame of the homepage interactive) --- */
+.maker-heading { padding-top: 28px; padding-bottom: 12px; }
+.maker-heading h1 { font-size: clamp(34px, 4.4vw, 60px); font-weight: 500; line-height: 1; letter-spacing: -.055em; margin: 10px 0; }
+.maker-heading > p:last-child { font-size: 16px; max-width: 650px; margin: 0; }
+.maker-status { font-family: 'Overpass Mono', monospace; font-size: 12px; min-height: 2.6em; color: var(--muted); padding-bottom: 12px; }  /* shown before the editor opens; once it does, the line moves under the preview heading */
+.maker-status-slot .maker-status { min-height: 2.6em; margin: 0 0 8px; padding: 0; }
+.maker-workspace { display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 40px; align-items: start; padding-bottom: 50px; }
+.maker-workspace[hidden],.poster-maker-page [hidden] { display: none; }
+.maker-controls { border: 1px solid var(--line); background: var(--surface); padding: 24px; }
+.maker-section { border-bottom: 1px solid var(--line); margin: 0 0 16px; padding: 0 0 8px; }
+.maker-section:last-child { border: 0; margin: 0; padding: 0; }
+.maker-section > summary { display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; font-size: 17px; font-weight: 500; padding: 4px 0 14px; }
+.maker-section > summary::-webkit-details-marker { display: none; }
+.maker-section > summary::after { content: "+"; margin-left: auto; font: 16px 'Overpass Mono', monospace; color: var(--muted); }
+.maker-section[open] > summary::after { content: "–"; }
+.maker-section > summary span { font: 11px 'Overpass Mono', monospace; color: var(--muted); }
+.maker-section-body { padding-bottom: 12px; }
+.maker-subsection { border: 1px solid var(--soft-line); background: var(--paper); margin: 14px 0 0; padding: 0 12px 12px; }
+.maker-subsection > summary { cursor: pointer; font-size: 13px; font-weight: 500; padding: 11px 0 6px; }
+.maker-controls label,.maker-sharing label { display: block; font-size: 13px; font-weight: 500; margin: 14px 0 8px; }
+.maker-controls select,.maker-controls input[type=number],.maker-controls textarea,.maker-sharing textarea { display: block; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; padding: 11px 10px; border: 1px solid var(--line); border-radius: 0; background: #fff; color: var(--ink); font: 14px Anybody, sans-serif; line-height: 1.5; }
+.maker-controls textarea,.maker-sharing textarea { resize: vertical; }
+.maker-controls input[type=range] { width: 100%; accent-color: var(--accent); min-height: 28px; margin: 0; }
+.maker-controls output { float: right; font-family: 'Overpass Mono', monospace; }
+.maker-optional { display: block; font-size: 11px; font-weight: 300; color: var(--muted); margin-top: 4px; }
+.maker-help { font-size: 12px; line-height: 1.6; color: var(--muted); margin: 10px 0; }
+.maker-help a { color: var(--accent); }
+.maker-design-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 14px 0 20px; }
+.maker-design-gallery button { min-width: 0; padding: 5px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); cursor: pointer; text-align: left; }
+.maker-design-gallery button[aria-pressed=true] { border: 2px solid var(--accent); padding: 4px; box-shadow: 0 0 0 1px var(--accent); }
+.maker-design-gallery canvas { display: block; width: 100%; height: auto; pointer-events: none; }
+.maker-design-gallery span { display: block; padding: 8px 2px 4px; font: 11px 'Overpass Mono', monospace; }
+.maker-edit-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+.maker-edit-actions button:disabled { opacity: .6; cursor: default; }
+.maker-edit-actions .maker-help { margin: 0 0 0 4px; }
+.maker-notes { background: var(--surface); border-left: 3px solid var(--accent); padding: 14px 18px 14px 32px; font-size: 13px; line-height: 1.6; }
+.maker-filmstrip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; margin-top: 8px; }
+.maker-filmstrip canvas { width: 100%; height: auto; display: block; border: 1px solid var(--line); cursor: pointer; }
+.maker-filmstrip canvas.is-current { outline: 2px solid var(--accent); outline-offset: 1px; }
+.maker-recapture { width: 100%; margin-top: 12px; font-size: 12px; padding: 13px 6px; cursor: pointer; }
+.maker-recapture:disabled { opacity: .5; cursor: wait; }
+.maker-preset-actions button,.maker-import { padding: 8px 6px; min-height: 36px; background: transparent; border: 1px solid var(--line); font: 11px 'Overpass Mono', monospace; color: var(--ink); cursor: pointer; }
+.maker-controls .maker-check { display: flex; align-items: center; gap: 8px; font-weight: 400; line-height: 1.4; min-height: 32px; }
+.maker-check input { width: 17px; height: 17px; accent-color: var(--accent); flex-shrink: 0; }
+.maker-preset-actions { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 18px; }
+.maker-controls .maker-import { margin: 0; display: flex; align-items: center; box-sizing: border-box; }
+#maker-import { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip: rect(0 0 0 0); pointer-events: none; }  /* the "Open preset" label opens it */
+.maker-preset-actions:has(#maker-import:focus-visible) .maker-import { outline: 3px solid var(--accent); outline-offset: 3px; }
+.maker-preview-column { min-width: 0; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; overscroll-behavior: contain; }  /* the poster stays in view while the controls scroll */
+.maker-preview-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.maker-preview-heading p { margin: 0; }
+#maker-dimensions { font: 10px 'Overpass Mono', monospace; color: var(--muted); }
+.maker-preview-mat { display: flex; justify-content: center; background: #dcdcd7; padding: 16px; border: 1px solid var(--line); }
+#maker-canvas { width: 100%; line-height: 0; box-shadow: 0 8px 24px #18181a20; }
+.maker-stage { position: relative; width: 100%; aspect-ratio: var(--poster-ratio, .8); max-width: max(260px, min(700px, calc((100vh - 330px) * var(--poster-ratio, .8)))); }  /* the whole poster fits the window; --poster-ratio is set by poster-maker.js */
+.maker-loading { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; background: #edede9e6; font: 12px/1.5 'Overpass Mono', monospace; color: var(--ink); }
+.maker-loading progress { width: min(260px, 70%); height: 6px; accent-color: var(--accent); }
+.maker-copy { margin-top: 8px; }
+.maker-status-slot:empty { display: none; }
+.maker-pin-download { display: none; }
+.maker-overlay { position: absolute; inset: 0; }
+.maker-block { position: absolute; padding: 0; margin: 0; border: 0; background: transparent; cursor: move; touch-action: none; }
+.maker-block:hover { outline: 1px dashed var(--accent); outline-offset: 2px; }
+.maker-block[aria-pressed=true],.maker-block:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.maker-block-handle { position: absolute; right: -9px; bottom: -9px; width: 16px; height: 16px; background: var(--accent); border: 2px solid #fff; display: none; cursor: nwse-resize; touch-action: none; }
+.maker-block[aria-pressed=true] .maker-block-handle,.maker-block:focus-visible .maker-block-handle { display: block; }
+.maker-small-button { padding: 8px 10px; min-height: 36px; background: transparent; border: 1px solid var(--line); font: 11px 'Overpass Mono', monospace; color: var(--ink); cursor: pointer; }
+#maker-canvas canvas { display: block; width: 100% !important; height: auto !important; }
+.maker-export-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+.maker-export-actions .button { cursor: pointer; }
+.maker-export-actions button:disabled { opacity: .5; cursor: wait; }
+#maker-error { background: #fff1ed; border-left: 3px solid var(--orange); color: #72200e; padding: 16px; font-size: 14px; line-height: 1.5; }
+.maker-sharing { border-top: 1px solid var(--line); margin-top: 22px; padding-top: 18px; }
+.maker-sharing summary { cursor: pointer; font-size: 14px; padding: 8px 0; }
+.maker-about { border-top: 1px solid var(--line); padding-top: 28px; padding-bottom: 60px; }
+.maker-about h2 { font-size: 26px; font-weight: 500; }
+.maker-about p { max-width: 720px; font-size: 14px; line-height: 1.7; }
+.poster-maker-page :is(input,select,textarea,button,summary,.maker-import):focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 1100px) { .maker-workspace { grid-template-columns: 280px minmax(0, 1fr); gap: 24px; } .maker-controls { padding: 18px; } }
+@media (max-width: 900px) { .maker-workspace { display: flex; flex-direction: column; align-items: stretch; gap: 16px; } .maker-controls { width: 100%; box-sizing: border-box; } .maker-preview-column { display: contents; } .maker-preview-column > * { order: -2; } .maker-preview-column > .maker-preview-pin { order: -3; position: sticky; top: 0; z-index: 20; background: var(--paper); padding: 8px 0; } .maker-preview-heading { display: none; } .maker-status-slot .maker-status { min-height: 0; margin: 0 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .maker-stage { max-width: max(150px, calc(30vh * var(--poster-ratio, .8))); } .maker-preview-mat { padding: 10px; } .maker-pin-download { display: inline-block; } .maker-export-actions .button { flex: 1; padding: 13px 10px; font-size: 12px; } .maker-heading { padding-top: 24px; } }
+/* Internal design-proof sheet (/poster-maker/?proofs) */
+.proof-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding-bottom: 24px; font-size: 14px; }
+.proof-bar select { padding: 9px 10px; border: 1px solid var(--line); background: #fff; font: 14px Anybody, sans-serif; }
+.proofs h2 { font-size: 26px; font-weight: 500; margin: 8px 0 20px; }
+.proof-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 28px; margin-bottom: 48px; align-items: start; }
+.proof { margin: 0; }
+.proof canvas { display: block; width: 100%; height: auto; box-shadow: 0 8px 24px #18181a28; background: #fff; }
+.proof figcaption { padding-top: 14px; font-size: 13px; line-height: 1.55; }
+.proof figcaption strong { font-size: 17px; font-weight: 500; display: block; }
+.proof figcaption p { margin: 6px 0; }
+.proof-use { font: 11px 'Overpass Mono', monospace; text-transform: uppercase; color: var(--muted); }
+.proof-limits,.proof-note { color: var(--muted); }
+.proof-report { list-style: none; margin: 8px 0 0; padding: 0; font: 11px/1.7 'Overpass Mono', monospace; }
+.proof-report .ok::before { content: "✓ "; color: #1c7a3f; }
+.proof-report .low { color: #a02a10; }
+.proof-report .low::before { content: "✗ "; }
+.proofs-phone .proof-grid { grid-template-columns: repeat(auto-fill, 375px); justify-content: start; }
+@media (max-width: 1000px) { .proof-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .proof-grid { grid-template-columns: minmax(0, 1fr); } }
+@media print { .poster-maker-page .maker-controls,.poster-maker-page .maker-export-actions { display: none; } }
+
+/* --- 12. Event recaps: Notion-authored prose, site-owned presentation ------ */
+.recap-page { --recap-rule: var(--ink); }
+.recap-page .recap-hero { padding-top: clamp(2rem, 5vw, 5rem); padding-bottom: 2.5rem; }
+.recap-kicker { display: flex; justify-content: space-between; gap: 1.5rem; border-bottom: 1px solid var(--ink); padding-bottom: 1rem; margin-bottom: 2.5rem; }
+.recap-kicker p { margin: 0; }
+.recap-page .recap-hero h1 { font-size: clamp(3.6rem, 8.5vw, 8.4rem); font-weight: 650; font-stretch: 75%; line-height: .98; letter-spacing: -.065em; max-width: 1100px; margin: 0 0 2.5rem; text-wrap: balance; }
+.recap-page .recap-hero h1::after { display: none; }
+.recap-hero-bottom { display: flex; justify-content: space-between; align-items: end; gap: 2rem; }
+.recap-page .hero-summary { font-size: clamp(1.05rem, 1.5vw, 1.3rem); max-width: 31rem; margin: 0; line-height: 1.6; }
+.recap-page .hero-actions { flex-shrink: 0; margin: 0; flex-wrap: wrap; }
+.recap-back { display: inline-block; margin: 0 0 1.6rem; color: var(--ink); font-size: .9rem; }
+.recap-cover { margin: 0 auto; padding-top: 1rem; padding-bottom: 2rem; }
+.recap-cover img { display: block; width: 100%; height: auto; border: 1px solid var(--ink); }
+.recap-cover figcaption, .recap-figure + p:has(> i:only-child) { font-size: .84rem; color: var(--muted); line-height: 1.5; margin: .75rem 0 0; }
+.recap-reading { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: clamp(2rem, 6vw, 6rem); align-items: start; padding-top: 3rem; padding-bottom: 5rem; }
+.recap-prose { min-width: 0; }
+.recap-prose p, .recap-prose li { font-size: 1.08rem; line-height: 1.85; }
+.recap-prose p, .recap-prose ul, .recap-prose ol { max-width: 740px; }
+.recap-prose p { margin: 0 0 1.25rem; }
+.recap-prose a:not(.recap-connections a) { color: var(--ink); text-underline-offset: .22em; text-decoration-thickness: 1px; overflow-wrap: anywhere; }
+.recap-prose a:hover { color: var(--accent); }
+.recap-prose code { font-size: .87em; overflow-wrap: anywhere; }
+.recap-prose pre { overflow-x: auto; }
+.recap-section { margin: 0 0 4rem; padding-top: 2rem; border-top: 1px solid var(--ink); scroll-margin-top: 7rem; }
+.recap-section:first-child { padding-top: 0; border-top: 0; }
+.recap-section > .eyebrow { font-size: .75rem; color: var(--muted); margin: 0 0 .8rem; }
+.recap-prose h2 { font-size: clamp(1.8rem, 3vw, 3.1rem); font-weight: 550; font-stretch: 85%; line-height: 1.12; letter-spacing: -.045em; margin: 0 0 1.5rem; text-wrap: balance; }
+.recap-prose h3 { font-size: 1.45rem; line-height: 1.35; }
+.recap-prose blockquote { border: 0; border-left: 5px solid var(--accent); background: var(--surface); margin: 2rem 0; padding: 1.6rem 2rem; }
+.recap-prose blockquote p { font-size: clamp(1.3rem, 2.3vw, 2rem); line-height: 1.4; letter-spacing: -.025em; font-weight: 450; margin: 0; }
+.recap-prose blockquote .recap-quote-attribution { font-family: 'Overpass Mono', monospace; font-size: .78rem; line-height: 1.6; letter-spacing: 0; font-weight: 400; margin-top: 1rem; }
+.recap-figure { margin: 2rem 0 .6rem; }
+.recap-figure img { display: block; width: 100%; height: auto; border: 1px solid var(--soft-line); }
+.recap-connections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; margin-top: 2rem; border-top: 1px solid var(--soft-line); }
+.recap-connections a { display: block; border-bottom: 1px solid var(--soft-line); padding: 1rem .8rem 1rem 0; color: var(--ink); font-size: .9rem; line-height: 1.45; text-decoration: none; }
+.recap-connections a > span:first-child { display: block; font-family: 'Overpass Mono', monospace; font-size: .7rem; line-height: 1.6; color: var(--muted); margin-bottom: .25rem; }
+.recap-rail { position: sticky; top: 7rem; border-top: 1px solid var(--ink); padding-top: 1rem; font-size: .9rem; }
+.recap-rail .eyebrow { margin: 0 0 1rem; }
+.recap-rail a { display: block; color: var(--ink); text-decoration: none; padding: .65rem 0; border-bottom: 1px solid var(--soft-line); line-height: 1.5; }
+.recap-rail a:hover { color: var(--accent); }
+.recap-rail a small { display: block; color: var(--muted); font-size: .75rem; margin-top: .25rem; }
+.recap-rail .recap-playlist { margin-top: 1rem; color: var(--accent); }
+.recap-rail > .eyebrow:not(:first-child) { margin-top: 2rem; }
+.recap-directory { background: var(--lime); border-top: 1px solid var(--ink); padding: 4rem 0 5rem; scroll-margin-top: 6rem; }
+.recap-directory-heading { max-width: 760px; margin-bottom: 2.5rem; }
+.recap-directory h2, .recap-return h2 { font-size: clamp(2.6rem, 5.3vw, 5rem); font-stretch: 80%; font-weight: 600; line-height: 1.1; letter-spacing: -.055em; margin: .8rem 0 1rem; }
+.recap-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--ink); border-left: 1px solid var(--ink); }
+.recap-card { min-width: 0; display: flex; flex-direction: column; color: var(--ink); padding: 1.6rem; border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); text-decoration: none; background: var(--surface); transition: background .15s ease; }
+.recap-card:hover { background: var(--paper); }
+.recap-card-top { display: flex; justify-content: space-between; gap: 1rem; }
+.recap-card h3 { font-size: clamp(1.35rem, 2vw, 1.9rem); font-stretch: 85%; letter-spacing: -.035em; line-height: 1.22; margin: 1.8rem 0 .8rem; font-weight: 550; overflow-wrap: anywhere; }
+.recap-card p { font-size: .9rem; line-height: 1.5; margin: 0 0 1.5rem; }
+.recap-card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 1rem; border-top: 1px solid var(--soft-line); font-family: 'Overpass Mono', monospace; font-size: .7rem; }
+.recap-card-footer > span { font-family: Anybody, sans-serif; font-size: 1.8rem; }
+.recap-page a:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+.recap-session-page .recap-hero h1 { font-size: clamp(2.65rem, 5.5vw, 5.5rem); max-width: 1100px; }
+.recap-session-page .recap-reading { border-top: 1px solid var(--ink); }
+.recap-session-page .recap-prose > h2 { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--ink); }
+.recap-return { border-top: 1px solid var(--ink); padding-top: 3rem; padding-bottom: 4rem; }
+@media (max-width: 1000px) { .recap-reading { grid-template-columns: minmax(0, 1fr) 190px; gap: 2.5rem; } .recap-hero-bottom { display: block; } .recap-page .hero-actions { margin-top: 1.5rem; } .recap-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .recap-kicker { display: block; margin-bottom: 1.8rem; } .recap-kicker p + p { margin-top: .5rem; } .recap-reading { display: flex; flex-direction: column; padding-top: 1.5rem; } .recap-rail { order: -1; position: static; width: 100%; } .recap-rail nav { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; } .recap-rail .recap-playlist { display: none; } .recap-prose { width: 100%; } .recap-prose p, .recap-prose li { font-size: 1rem; line-height: 1.8; } .recap-prose blockquote { padding: 1.2rem; } .recap-connections { grid-template-columns: 1fr; } .recap-grid { grid-template-columns: 1fr; } .recap-section { margin-bottom: 3rem; } .recap-session-page .recap-rail { display: none; } .recap-page .hero-actions .button { font-size: .82rem; } .recap-card h3 { font-size: 1.65rem; } }
+@media (prefers-reduced-motion: reduce) { .recap-card { transition: none; } }
+
+.recap-program-link { padding-bottom: 1.5rem; }
+.recap-original { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--ink); }
+.recap-person { margin: 2rem 0; display: flow-root; }
+.recap-person img { width: 112px; height: 112px; object-fit: cover; float: left; margin: 0 1.5rem 1rem 0; }
