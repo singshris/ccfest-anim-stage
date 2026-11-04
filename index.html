@@ -489,6 +489,18 @@
       viewBox="-30 -10 1780 960"
       aria-hidden="true"
     >
+      <!-- Invisible hover plate: the assembled mark's bounding box plus
+           margin. It is what the pointer actually lands on, so the pieces can
+           fly out from under it without the hover ending. See
+           .cc-connection-hit in animations.css. -->
+      <rect
+        class="cc-connection-hit"
+        x="510"
+        y="115"
+        width="725"
+        height="720"
+        rx="150"
+      />
       <path
         class="cc-connection-piece cc-connection-piece-1"
         d="M1135.8816 172.027 C1152.1216 170.6373 1171.9176 171.4875 1172.0056 192.7085 C1172.0744 209.2283 1145.8704 211.6723 1134.5296 212.514 C1077.0832 216.7824 1027.3984 235.2 983.6976 273.772 C938.6576 312.7336 908.4312 366.048 898.1208 424.716 C895.048 441.9632 894.1544 457.9568 893.0672 475.4512 C891.5856 477.7144 889.0744 480.4904 887.2584 482.624 C870.488 492.228 854.6752 485.3296 854.596 465.0872 C854.0776 333.3016 946.1592 215.7549 1072.5272 181.0347 C1091.972 175.6921 1115.6712 173.6674 1135.8816 172.027 Z"
@@ -533,6 +545,7 @@
     <script src="celebration-confetti.js" defer></script>
     <script src="creativity-scribble.js" defer></script>
     <script src="coding-power.js" defer></script>
+    <script src="connection-pieces.js" defer></script>
     <script src="interaction.js" defer></script>
   </body>
 </html>

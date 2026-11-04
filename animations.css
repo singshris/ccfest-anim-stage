@@ -217,7 +217,15 @@
   display: flex;
   flex-direction: column; 
   gap: 8px;
-  z-index: 2;
+  /* Above every effect layer, not level with them: these are the one set of
+     controls on the stage and nothing a mode draws should cover them or take
+     their clicks. Connection's pieces travel this far out (see MODE 3). */
+  z-index: 4;
+  /* Labels on controls, not copy. Without this a double-click anywhere on the
+     canvas picks the nearest word out of the stack and leaves it highlighted,
+     and a double-click on a button highlights its own label as it fires. */
+  -webkit-user-select: none;
+  user-select: none;
   inset: 3.25rem calc(var(--page-pad)*0.5) auto auto; 
   align-items: stretch; 
   justify-content: flex-start; 
@@ -300,6 +308,16 @@
     flex-direction: column;
     line-height: 100%;
     z-index: 2;
+    /* The inset above makes this box nearly the whole stage, even though the
+       two lines of type sit in one corner of it — so the I-beam cursor, and a
+       drag that picked out the heading word by word, followed the pointer
+       everywhere on the canvas. Nothing in here is interactive or worth
+       copying: take it out of hit-testing, and out of selection too, since a
+       drag started elsewhere will still sweep through a pointer-events: none
+       element and leave the words sitting there highlighted. */
+    pointer-events: none;
+    -webkit-user-select: none;
+    user-select: none;
 }
 
 .stage-title > p{
@@ -390,6 +408,11 @@
        negative level puts it under all three, and under .monogram-wrap. */
     z-index: -1;
     pointer-events: none;
+    /* pointer-events alone does not cover it: a drag that starts on the stage
+       still runs a selection through this and lights FEST / 2026 up in
+       selection blue, which is a strange thing for a backdrop to do. */
+    -webkit-user-select: none;
+    user-select: none;
 }
 
 /* One anchored to each edge, so they frame the monogram instead of
@@ -481,21 +504,59 @@
 
 [data-mode="connection"] .fx-connection-canvas {
     display: block;
-    /* .fx-layer sets pointer-events: none (it's usually a decorative,
-       non-interactive overlay) — this one needs hover, so opt back in,
-       only while it's actually the visible layer. */
-    pointer-events: auto;
+    /* Lifted, and only while this mode is on show. Two boxes sit at z-index 2
+       over the middle of the stage: .monogram-wrap, and .stage-title, whose
+       inset spans nearly the whole stage even though its two lines of type
+       sit in one corner of it. Neither is visible here (the Cs are at
+       opacity 0 above), but both were catching the hover meant for the pieces
+       underneath, which is why the only spot that reacted was the margin
+       around the monogram. The pieces have to clear that chrome to be
+       touchable at all.
+       The mode buttons are lifted above this in turn (.modes-list, z-index 4)
+       so they keep their clicks and a scattered piece still passes behind the
+       button column rather than across it. */
+    z-index: 3;
+    /* Deliberately NOT pointer-events: auto. The root <svg> is a full-bleed
+       box, so making it hittable meant hovering anywhere on the stage — a far
+       corner, the empty air beside the mark — pulled the mark apart.
+       Inheriting .fx-layer's `none` leaves the hit targets to
+       .cc-connection-hit and the pieces, which opt back in below; hovering
+       either of those still puts :hover on this element, since hover applies
+       all the way up the ancestor chain. */
     /* margin-top: clamp(2rem, 2vmin, 2vh); */
+}
+
+/* An invisible plate over the assembled mark (its bounding box — x 567→1176,
+   y 171→776 in viewBox units — plus a finger's worth of margin). Without it
+   the interaction eats itself: the piece you point at is the piece that flies
+   away, so hover ends the instant it starts and the mark flickers between
+   apart and together. This plate does not move, so "the pointer is on the
+   mark" stays true for the whole trip out, and the mark only comes back
+   together once the pointer leaves the mark's own patch of the stage. */
+.cc-connection-hit {
+    fill: transparent;
+    /* `all`, not the visiblePainted default: a fill at zero alpha should
+       still be hit. */
+    pointer-events: all;
 }
 
 .cc-connection-piece {
     fill: var(--cc-mark);
-    /* pointer-events: auto (the default SVG behavior, "visiblePainted")
-       restricts hit-testing to each piece's own filled area — hovering
-       empty space inside the canvas's (much larger) viewBox shouldn't
-       count, only actually touching a piece should. */
+    /* The pieces are hit targets in their own right, on top of the plate:
+       once they have scattered, following one out to the edge of the stage
+       keeps the mark apart rather than snapping it shut under the pointer. */
     pointer-events: auto;
     transition: d 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Picking the mode plays the split once, unprompted, so the shape you are
+   being invited to point at has already shown you what it does.
+   connection-pieces.js parks the pieces apart (.is-split) for a beat and then
+   drops the class, letting the transition above carry them home; .is-instant
+   is held for that one placement frame so the pieces start apart instead of
+   gliding apart from a state nobody saw. */
+.fx-connection-canvas.is-instant .cc-connection-piece {
+    transition: none;
 }
 
 /* Small per-piece delay so the scatter/reassembly reads as a cascade
@@ -507,33 +568,42 @@
 .cc-connection-piece-6 { transition-delay: 0.1s; }
 .cc-connection-piece-7 { transition-delay: 0.12s; }
 
-/* Hovering any one piece bubbles up to :hover on the whole canvas, so
-   all 7 scatter together rather than only the one under the pointer. */
-.fx-connection-canvas:hover .cc-connection-piece-1 {
+/* Hovering any one piece (or the hit plate) bubbles up to :hover on the whole
+   canvas, so all 7 scatter together rather than only the one under the
+   pointer. .is-split is the same destination, driven from script for the
+   intro — see connection-pieces.js. */
+.fx-connection-canvas:hover .cc-connection-piece-1,
+.fx-connection-canvas.is-split .cc-connection-piece-1 {
     d: path("M1415.968 163.7912C1428.432 153.2903 1441.832 138.6913 1426.888 123.6238C1415.256 111.894 1395 128.6945 1386.384 136.1186C1342.744 173.721 1294.592 195.8304 1236.416 199.4576C1177.016 203.7552 1117.944 187.4296 1069.168 153.2352C1054.8 143.2123 1042.856 132.5351 1029.72 120.9337C1027.072 120.3806 1023.328 120.1937 1020.536 119.9694C1001.888 125.0362 995.584 141.0958 1009.84 155.4657C1102.664 249.0184 1250.896 267.0248 1364.8 202.22C1382.328 192.2488 1400.52 176.9224 1415.968 163.7912Z");
 }
 
-.fx-connection-canvas:hover .cc-connection-piece-2 {
+.fx-connection-canvas:hover .cc-connection-piece-2,
+.fx-connection-canvas.is-split .cc-connection-piece-2 {
     d: path("M1284.84 833.9296C1268.616 835.5208 1248.816 834.916 1248.464 813.6976C1248.192 797.18 1274.36 794.4112 1285.688 793.4296C1343.08 788.4496 1392.536 769.4184 1435.752 730.308C1480.304 690.7912 1509.872 637.1072 1519.456 578.316C1522.312 561.032 1523.008 545.028 1523.88 527.5224C1525.336 525.24 1527.808 522.4336 1529.6 520.2784C1546.248 510.4664 1562.144 517.1688 1562.472 537.4088C1564.624 669.1776 1474.008 787.856 1348.08 824.1384C1328.704 829.7216 1305.032 832.0392 1284.84 833.9296Z");
 }
 
-.fx-connection-canvas:hover .cc-connection-piece-3 {
+.fx-connection-canvas:hover .cc-connection-piece-3,
+.fx-connection-canvas.is-split .cc-connection-piece-3 {
     d: path("M512.3072 424.192C528.7432 421.532 545.3312 427.9608 555.688 441.0016C566.0448 454.0416 568.56 471.6616 562.2528 487.0776C555.9544 502.4944 541.8248 513.3048 525.2936 515.348C500.4016 518.4248 477.6272 500.9912 474.0864 476.1472C470.5464 451.3024 487.544 428.1968 512.3072 424.192Z");
 }
 
-.fx-connection-canvas:hover .cc-connection-piece-4 {
+.fx-connection-canvas:hover .cc-connection-piece-4,
+.fx-connection-canvas.is-split .cc-connection-piece-4 {
     d: path("M819.5072 752.992C835.9432 750.332 852.5312 756.7608 862.888 769.8016C873.2448 782.8416 875.76 800.4616 869.4528 815.8776C863.1544 831.2944 849.0248 842.1048 832.4936 844.148C807.6016 847.2248 784.8272 829.7912 781.2864 804.9472C777.7464 780.1024 794.744 756.9968 819.5072 752.992Z");
 }
 
-.fx-connection-canvas:hover .cc-connection-piece-5 {
+.fx-connection-canvas:hover .cc-connection-piece-5,
+.fx-connection-canvas.is-split .cc-connection-piece-5 {
     d: path("M409.9072 94.5917C426.3432 91.9323 442.9312 98.3606 453.288 111.4013C463.6448 124.4419 466.16 142.0618 459.8528 157.4778C453.5544 172.8947 439.4248 183.7048 422.8936 185.748C398.0016 188.8248 375.2272 171.3915 371.6864 146.5474C368.1464 121.7025 385.144 98.597 409.9072 94.5917Z");
 }
 
-.fx-connection-canvas:hover .cc-connection-piece-6 {
+.fx-connection-canvas:hover .cc-connection-piece-6,
+.fx-connection-canvas.is-split .cc-connection-piece-6 {
     d: path("M562.2152 679.6768C555.7856 709.772 535.1712 696.7936 512.0304 695.1448C435.4912 689.692 362.3544 745.4288 344.3584 819.588C341.9168 829.6504 335.22 838.4072 324.1656 839.02C319.0936 839.3208 314.1256 837.4976 310.4512 833.988C305.5872 829.348 304.148 824.0984 303.9032 817.66C305.5728 807.4728 308.2944 798.8016 311.7376 789.1296C344.5152 697.0736 440.172 642.1736 536.4352 656.5024C550.5936 658.6096 562.608 662.8368 562.2152 679.6768Z");
 }
 
-.fx-connection-canvas:hover .cc-connection-piece-7 {
+.fx-connection-canvas:hover .cc-connection-piece-7,
+.fx-connection-canvas.is-split .cc-connection-piece-7 {
     d: path("M263.5424 452.6248C284.4136 430.0088 261.9184 420.66 247.2202 402.7104C198.6042 343.3432 201.929 251.4488 252.116 193.9624C258.9256 186.1616 262.2136 175.64 256.336 166.2578C253.656 161.9417 249.2995 158.936 244.3135 157.9599C237.717 156.6642 232.5989 158.5174 227.1992 162.0331C219.8421 169.274 214.33 176.5008 208.4174 184.8928C152.1425 264.7792 162.4949 374.584 229.7396 444.94C239.6298 455.288 250.0151 462.6616 263.5424 452.6248Z");
 }
 
@@ -871,7 +941,13 @@
 [data-mode="curiosity"] .cc-path {
     transform-box: fill-box;
     transform-origin: center;
-    transition: transform 0.6s cubic-bezier(0.32, 1, 0.4, 1);
+    /* Cartoon timing, carried by one curve. The old ease-out spent 30% of the
+       turn in the first 10% of the time — it drifted into place, which is the
+       opposite of snappy. Read this one as four beats: the Cs hold still for
+       about 0.14s (y pinned at 0 while x runs out to .72 — the anticipation),
+       whip through the whole turn in the next ~0.19s, carry about 10% past
+       the pose (y2 at 1.5), then ease back into it. */
+    transition: transform 0.55s cubic-bezier(0.72, 0, 0.22, 1.5);
 }
 
 #monogramWrap[data-mode="curiosity"]:hover .cc-path-left {
@@ -895,7 +971,11 @@
     transform: translate(-50%, -15%) scale(0.3);
     opacity: 0;
     display: none;
-    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s, opacity 0.3s ease 0.15s;
+    /* Leaving: the dot goes first and fast, so it is gone before the Cs
+       unwind — nothing left hanging under them. The arrival timing is on the
+       :hover rule below, because it needs a delay this direction must not
+       have. */
+    transition: transform 0.22s cubic-bezier(0.55, 0, 0.85, 0.2), opacity 0.16s ease;
     pointer-events: none;
 }
 
@@ -909,6 +989,12 @@
 #monogramWrap[data-mode="curiosity"]:hover .curiosity-dot {
     transform: translate(-50%, -32%) scale(1);
     opacity: 1;
+    /* Held back through the Cs' anticipation beat and most of their whip, so
+       the dot pops in just as the hooks land rather than hovering under a
+       pair of Cs that have not moved yet. The back-out curve gives it the
+       overshoot the Cs have. */
+    transition: transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) 0.28s,
+                opacity 0.16s ease 0.28s;
 }
 
 /* =====================================================================
