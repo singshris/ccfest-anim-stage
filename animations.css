@@ -27,15 +27,7 @@
    --cc-neutral: #b7b7b7;
 }
 
-/* Collision palettes. animations.js sets data-cc-theme on .anim-stage on
-   each Newton's-cradle hit, and clears it on any mode change — clearing is
-   the full reset, since the :root defaults above take over again.
-
-   Every mark is the same colour at a different hue: hsl(H, 90.05%, 56.67%).
-   Each wash is derived from its own mark by the relationship the :root pair
-   already had — hsl(H - 37.35deg, 100%, 94.12%). So the wash is the mark's
-   near neighbour on the wheel, lifted pale, not its complement. Changing a
-   mark means recomputing its wash by that same rule. */
+/* Collision palettes*/
 [data-cc-theme="1"]{ --cc-mark: #732DF4; --cc-wash: #E1E9FF; }
 [data-cc-theme="2"]{ --cc-mark: #F4872D; --cc-wash: #FFE1E6; }
 [data-cc-theme="3"]{ --cc-mark: #2D5FF4; --cc-wash: #D7DBFF; }
@@ -190,10 +182,6 @@
 /* ---------- base canvas ---------- */
 
 .anim-stage {
-  /* Single source of truth for the monogram's width, shared with
-     .cc-text below via calc() so the labels track its actual size/
-     position from up here — even though they're no longer nested
-     inside .monogram-wrap. */
   --mono-w: min(1200px, 80vmin, 90vw);
   position: relative;
   height: 100dvh;
@@ -201,29 +189,15 @@
   min-height: 480px;
   overflow: hidden;
   background: var(--surface);
-  /* Makes this the stacking context the whole canvas paints inside, so
-     .cc-text's negative z-index below drops it behind the artwork rather
-     than escaping up the tree and hiding behind the section background.
-     position:relative alone does not do this — z-index has to be non-auto,
-     and isolate gets that without inventing a stack level. */
   isolation: isolate;
 }
-
 /* ---------- mode buttons ---------- */
-
-
 .modes-list {
   position: absolute;
   display: flex;
   flex-direction: column; 
   gap: 8px;
-  /* Above every effect layer, not level with them: these are the one set of
-     controls on the stage and nothing a mode draws should cover them or take
-     their clicks. Connection's pieces travel this far out (see MODE 3). */
   z-index: 4;
-  /* Labels on controls, not copy. Without this a double-click anywhere on the
-     canvas picks the nearest word out of the stack and leaves it highlighted,
-     and a double-click on a button highlights its own label as it fires. */
   -webkit-user-select: none;
   user-select: none;
   inset: 3.25rem calc(var(--page-pad)*0.5) auto auto; 
@@ -242,10 +216,6 @@
   padding: .6rem .2rem;
   color: var(--ink);
   background-color: var(--surface);
-  /* Same border-width as .is-active below (only the color differs) — if
-     the active button were ever thicker than the rest, clicking a new
-     tab would resize two buttons at once and reflow the whole column by
-     a couple of pixels for a frame. */
   border: 0.12rem solid var(--ink);
   border-radius: 0;
   text-align: center;
@@ -256,7 +226,6 @@
     color: var(--ink);
     border: 0.12rem solid var(--cc-mark)
 }
-
 
 .modes-list > .mode-btn:hover {
   transform: translateY(-3px);
@@ -278,8 +247,6 @@
 .anim-stage-main {
   width: 100%;
   height: 100%;
-  flex: 1 1 auto;
-  min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -308,13 +275,6 @@
     flex-direction: column;
     line-height: 100%;
     z-index: 2;
-    /* The inset above makes this box nearly the whole stage, even though the
-       two lines of type sit in one corner of it — so the I-beam cursor, and a
-       drag that picked out the heading word by word, followed the pointer
-       everywhere on the canvas. Nothing in here is interactive or worth
-       copying: take it out of hit-testing, and out of selection too, since a
-       drag started elsewhere will still sweep through a pointer-events: none
-       element and leave the words sitting there highlighted. */
     pointer-events: none;
     -webkit-user-select: none;
     user-select: none;
@@ -324,16 +284,12 @@
     padding: 0;
     margin: 0;
 }
-
-/* Mode explainer, bottom-left. Shares .stage-title's left inset above so
-   the two line up on the same left edge. Every mode's paragraph is in the
-   markup (rendered from _data/mode_copy.json at build time); only the one
-   animations.js marks .is-active is shown, so no fetch is involved. */
-.stage-copy > span{
+.stage-copy > p{
     display: none;
+    margin: 0;
 }
 
-.stage-copy > span.is-active{
+.stage-copy > p.is-active{
     display: block;
 }
 
@@ -350,10 +306,6 @@
     line-height: 1.5;
     color: var(--muted);
 }
-
-/* Phones: too narrow to fit the caption on one line and keep its left edge
-   on the button stack's, so let it wrap and give .modes-list enough extra
-   top clearance to clear it (it still sits above the monogram at 320px). */
 @media (max-width: 650px) {
   .modes-list { gap: .25rem; width: 110px; top: 3.6rem; }
   .modes-list > .mode-btn { font-size: 11px; padding: .5rem; }
@@ -379,11 +331,7 @@
     transition: fill 0.3s ease, stroke 0.3s ease, opacity 0.3s ease;
 }
 
-/* Oversized ghost lettering behind the monogram. Each word is one line of
-   type scaled far past the stage, so only fragments of the glyphs show and
-   they read as a texture. .anim-stage clips the overflow; z-index keeps
-   them under the artwork, and pointer-events keeps them from swallowing
-   clicks meant for the monogram. */
+/* Oversized ghost lettering behind the monogram. */
 .cc-text {
     position: absolute;
     top: 0;
@@ -400,17 +348,8 @@
     line-height: 0.75;
     white-space: nowrap;
     color: var(--cc-wash);
-    /* Behind everything. 0 is not far enough back: a positioned element at
-       z-index 0 still paints over non-positioned block content, which is how
-       this lettering ended up covering Change's and Connection's p5 canvases
-       (.fx-layer, position:absolute with z-index:auto) and Creative Commons's
-       tiled background (painted by .anim-stage-main, which is static). A
-       negative level puts it under all three, and under .monogram-wrap. */
     z-index: -1;
     pointer-events: none;
-    /* pointer-events alone does not cover it: a drag that starts on the stage
-       still runs a selection through this and lights FEST / 2026 up in
-       selection blue, which is a strange thing for a backdrop to do. */
     -webkit-user-select: none;
     user-select: none;
 }
@@ -426,9 +365,6 @@
     letter-spacing: -8%;
 }
 
-/* fx-layer hooks: one full-bleed overlay per mode-specific effect
-   Hidden until a mode's own rule turns it on, e.g.
-   [data-mode="coding"] .fx-scanlines { display: block; } */
 .fx-layer {
     position: absolute;
     inset: 0;
@@ -437,7 +373,7 @@
 }
 
 /* =====================================================================
-   MODE 1 — Creativity: animated rainbow gradient fill
+   MODE 1 — Creativity: doodles, scribbles, and handwritten 
    ===================================================================== */
 
 [data-mode="creativity"] .cc-path {
@@ -446,9 +382,6 @@
     stroke-width: 0.6rem;
 }
 
-/* Hand-drawn scribble doodles (creativity-scribble.js computes each
-   path's real length and drives the stroke-dashoffset reveal through
-   the mask below, so the fill "draws in" instead of popping in). */
 .cc-scribble-group {
     opacity: 0;
     display: none;
@@ -464,19 +397,12 @@
     fill: var(--cc-mark);
 }
 
-/* Once a side has finished drawing in, creativity-scribble.js adds this
-   class so the ink keeps subtly trembling in place — an SVG turbulence
-   filter continuously displaces the rendered shape by a few units,
-   giving it a hand-held, "alive" wobble instead of going static. */
 .cc-scribble-alive {
     filter: url(#scribbleWiggle);
 }
 
 /* =====================================================================
-   MODE 2 — Change: p5.js polygon morph, driven by change-sketch.js.
-   The static Cs hide; #changeCanvas (an .fx-layer, like the others)
-   shows and takes over, drawing two vertex-built circles/polygons in
-   the exact same spots at the exact same radius.
+   MODE 2 — Change
    ===================================================================== */
 
 [data-mode="change"] .cc-path {
@@ -487,8 +413,6 @@
     display: block;
 }
 
-/* p5's <canvas> defaults to inline-level, which leaves a few stray
-   pixels of baseline gap inside its host — pin it to block-level. */
 .fx-change canvas {
     display: block;
     overflow: visible;
@@ -504,35 +428,9 @@
 
 [data-mode="connection"] .fx-connection-canvas {
     display: block;
-    /* Lifted, and only while this mode is on show. Two boxes sit at z-index 2
-       over the middle of the stage: .monogram-wrap, and .stage-title, whose
-       inset spans nearly the whole stage even though its two lines of type
-       sit in one corner of it. Neither is visible here (the Cs are at
-       opacity 0 above), but both were catching the hover meant for the pieces
-       underneath, which is why the only spot that reacted was the margin
-       around the monogram. The pieces have to clear that chrome to be
-       touchable at all.
-       The mode buttons are lifted above this in turn (.modes-list, z-index 4)
-       so they keep their clicks and a scattered piece still passes behind the
-       button column rather than across it. */
     z-index: 3;
-    /* Deliberately NOT pointer-events: auto. The root <svg> is a full-bleed
-       box, so making it hittable meant hovering anywhere on the stage — a far
-       corner, the empty air beside the mark — pulled the mark apart.
-       Inheriting .fx-layer's `none` leaves the hit targets to
-       .cc-connection-hit and the pieces, which opt back in below; hovering
-       either of those still puts :hover on this element, since hover applies
-       all the way up the ancestor chain. */
     /* margin-top: clamp(2rem, 2vmin, 2vh); */
 }
-
-/* An invisible plate over the assembled mark (its bounding box — x 567→1176,
-   y 171→776 in viewBox units — plus a finger's worth of margin). Without it
-   the interaction eats itself: the piece you point at is the piece that flies
-   away, so hover ends the instant it starts and the mark flickers between
-   apart and together. This plate does not move, so "the pointer is on the
-   mark" stays true for the whole trip out, and the mark only comes back
-   together once the pointer leaves the mark's own patch of the stage. */
 .cc-connection-hit {
     fill: transparent;
     /* `all`, not the visiblePainted default: a fill at zero alpha should
@@ -542,36 +440,20 @@
 
 .cc-connection-piece {
     fill: var(--cc-mark);
-    /* The pieces are hit targets in their own right, on top of the plate:
-       once they have scattered, following one out to the edge of the stage
-       keeps the mark apart rather than snapping it shut under the pointer. */
     pointer-events: auto;
     transition: d 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* Picking the mode plays the split once, unprompted, so the shape you are
-   being invited to point at has already shown you what it does.
-   connection-pieces.js parks the pieces apart (.is-split) for a beat and then
-   drops the class, letting the transition above carry them home; .is-instant
-   is held for that one placement frame so the pieces start apart instead of
-   gliding apart from a state nobody saw. */
 .fx-connection-canvas.is-instant .cc-connection-piece {
     transition: none;
 }
 
-/* Small per-piece delay so the scatter/reassembly reads as a cascade
-   rather than all 7 pieces snapping in lockstep. */
 .cc-connection-piece-2 { transition-delay: 0.02s; }
 .cc-connection-piece-3 { transition-delay: 0.04s; }
 .cc-connection-piece-4 { transition-delay: 0.06s; }
 .cc-connection-piece-5 { transition-delay: 0.08s; }
 .cc-connection-piece-6 { transition-delay: 0.1s; }
 .cc-connection-piece-7 { transition-delay: 0.12s; }
-
-/* Hovering any one piece (or the hit plate) bubbles up to :hover on the whole
-   canvas, so all 7 scatter together rather than only the one under the
-   pointer. .is-split is the same destination, driven from script for the
-   intro — see connection-pieces.js. */
 .fx-connection-canvas:hover .cc-connection-piece-1,
 .fx-connection-canvas.is-split .cc-connection-piece-1 {
     d: path("M1415.968 163.7912C1428.432 153.2903 1441.832 138.6913 1426.888 123.6238C1415.256 111.894 1395 128.6945 1386.384 136.1186C1342.744 173.721 1294.592 195.8304 1236.416 199.4576C1177.016 203.7552 1117.944 187.4296 1069.168 153.2352C1054.8 143.2123 1042.856 132.5351 1029.72 120.9337C1027.072 120.3806 1023.328 120.1937 1020.536 119.9694C1001.888 125.0362 995.584 141.0958 1009.84 155.4657C1102.664 249.0184 1250.896 267.0248 1364.8 202.22C1382.328 192.2488 1400.52 176.9224 1415.968 163.7912Z");
@@ -621,10 +503,6 @@
     height: 100%;
 }
 
-
-/* The Cs are the confetti cannons in this mode: celebration-confetti.js
-   rotates them (around their own center) to track the mouse, and fires
-   confetti from the open counter-space while mousedown is held. */
 [data-mode="celebration"] .cc-path {
     cursor: pointer;
     transform-box: fill-box;
@@ -632,7 +510,7 @@
 }
 
 /* =================================
-   MODE 5 — Collaboration: the two Cs drift apart and re-merge 
+   MODE 5 — Collaboration
 ========*/
 
 .cc-string {
@@ -645,11 +523,6 @@
     opacity: 1;
 }
 
-/* Snap the recolour instead of cross-fading it. .cc-path carries a 0.3s
-   fill transition, and with a new palette every 0.9s the Cs would spend a
-   third of the time mid-blend — and blending two saturated hues passes
-   through muddy mid-tones (purple to orange goes via brown), which reads
-   as a smear rather than an impact. Other modes keep their transition. */
 [data-mode="collaboration"] .cc-path {
     transition: none;
 }
@@ -660,22 +533,10 @@
     transform: scaleX(-1);
 }
 
-/* The collision point. At rotate(0deg) — the frame where they meet — the
-   mirrored left C's right arc apex sits at x=586.391 and the right C's left
-   arc apex at x=580, i.e. 6.391 units overlapped before any nudge. Easing
-   each one 3.196 units (3.196/586.39 = 0.545% of the unit's own box) *apart*
-   makes the two arcs exactly tangent, so they kiss on the curve instead of
-   driving into each other. */
 [data-mode="collaboration"] .cc-unit-left {
     transform-box: fill-box;
     transform-origin: 50% 0%;
     translate: -0.545% 0;
-    /* cradleBeat paints nothing — it exists so JS gets an animationiteration
-       event exactly on each hit. The swing is 0.9s `alternate`, so the Cs meet
-       at its halfway point (t = 0.45s, 1.35s, …); a 0.9s beat started half a
-       cycle early (-0.45s delay) has its iteration boundaries on those
-       same moments, which keeps the recolor locked to the animation rather
-       than to a timer that could drift. */
     animation: firstball 0.9s alternate ease-in infinite,
                cradleBeat 0.9s linear -0.45s infinite;
 }
@@ -790,7 +651,6 @@
     display: block;
 }
 
-/* both sides: form change (C -> Pac-Man) happens on mode select, not hover */
 [data-mode="conversations"] .cc-path-left,
 [data-mode="conversations"] .cc-path-right {
     opacity: 0;
@@ -801,7 +661,6 @@
     opacity: 1;
 }
 
-/* hover only adds: the right pacman flips to face left, then chomps */
 #monogramWrap[data-mode="conversations"]:hover .cc-pacman-right {
     transform: rotate(180deg);
     animation: pacmanChompRight 0.36s steps(1, jump-end) 0.3s infinite;
@@ -862,10 +721,6 @@
     transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* Hovering anywhere on the monogram sends both magnets flying apart
-   toward the edges of the stage, then snaps them back together. The
-   right one comes back rotated 180° so its poles land inverted against
-   the left one — red meets blue instead of red meeting red. */
 #monogramWrap[data-mode="community"]:hover .cc-magnet-move-left {
     animation: magnetRepel 1.4s forwards;
 }
@@ -885,13 +740,6 @@
     65%  { transform: translateX(calc(42vw / min(1200px, 80vmin, 90vw) * 1072.4px)) rotate(0deg); animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); }
     100% { transform: translateX(0) rotate(180deg); }
 }
-
-/* Sparks flash in right as the magnets land back on each other (the
-   1.4s repel/snap above completes at the same moment), then hold
-   steady while still hovering and fade if you leave early. Each spark
-   is a clipped window over two stacked copies of the bolt art (see
-   .cc-magnet-spark-flow) so the chevrons can scroll infinitely without
-   ever showing a seam. */
 .cc-magnet-spark {
     opacity: 0;
     transform-box: fill-box;
@@ -911,10 +759,6 @@
     100% { opacity: 1; transform: scale(1); }
 }
 
-/* The top spark flows down toward the seam, the bottom one flows up
-   toward it — opposite directions, so the field appears to circulate
-   in one continuous loop through both poles rather than two mirrored
-   copies of the same motion. */
 .cc-magnet-spark-flow-top {
     animation: magnetSparkFlowDown 1.1s linear infinite;
 }
@@ -941,12 +785,6 @@
 [data-mode="curiosity"] .cc-path {
     transform-box: fill-box;
     transform-origin: center;
-    /* Cartoon timing, carried by one curve. The old ease-out spent 30% of the
-       turn in the first 10% of the time — it drifted into place, which is the
-       opposite of snappy. Read this one as four beats: the Cs hold still for
-       about 0.14s (y pinned at 0 while x runs out to .72 — the anticipation),
-       whip through the whole turn in the next ~0.19s, carry about 10% past
-       the pose (y2 at 1.5), then ease back into it. */
     transition: transform 0.55s cubic-bezier(0.72, 0, 0.22, 1.5);
 }
 
@@ -961,9 +799,6 @@
 .curiosity-dot {
     position: absolute;
     top: 100%;
-    /* 20.12% = the cc-path's inner (hole) circle diameter as a % of the
-       monogram's width — matches the C's own inner radius exactly, so
-       the dot scales with the glyph instead of the viewport. */
     width: 20.12%;
     aspect-ratio: 1;
     border-radius: 50%;
@@ -971,10 +806,6 @@
     transform: translate(-50%, -15%) scale(0.3);
     opacity: 0;
     display: none;
-    /* Leaving: the dot goes first and fast, so it is gone before the Cs
-       unwind — nothing left hanging under them. The arrival timing is on the
-       :hover rule below, because it needs a delay this direction must not
-       have. */
     transition: transform 0.22s cubic-bezier(0.55, 0, 0.85, 0.2), opacity 0.16s ease;
     pointer-events: none;
 }
@@ -989,10 +820,6 @@
 #monogramWrap[data-mode="curiosity"]:hover .curiosity-dot {
     transform: translate(-50%, -32%) scale(1);
     opacity: 1;
-    /* Held back through the Cs' anticipation beat and most of their whip, so
-       the dot pops in just as the hooks land rather than hovering under a
-       pair of Cs that have not moved yet. The back-out curve gives it the
-       overshoot the Cs have. */
     transition: transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) 0.28s,
                 opacity 0.16s ease 0.28s;
 }
@@ -1007,9 +834,6 @@
 
 .cc-power-ring,
 .cc-power-line {
-    /* coding-power.js alternates this custom property between
-       var(--cc-mark) and var(--cc-power-green) to suggest an on/off
-       signal, and overrides it immediately on click. */
     fill: var(--cc-power-color, var(--cc-mark));
     opacity: 0;
     display: none;
@@ -1051,9 +875,6 @@
     transform: scale(1);
 }
 
-/* Click feedback: coding-power.js toggles .is-pressed on mousedown and
-   clears it on release, giving the icon a quick "press" before its
-   signal color flips. */
 [data-mode="coding"] .cc-power-left,
 [data-mode="coding"] .cc-power-right {
     cursor: pointer;
