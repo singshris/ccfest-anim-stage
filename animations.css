@@ -17,10 +17,6 @@
 
 :root{
   font-size: 16px;
-   /* The canvas theme: --cc-mark is the figure (the Cs, icons, active tab
-      border), --cc-wash the pale tint behind it (backdrop lettering, active
-      tab fill). These are the defaults; the palettes below temporarily
-      override them. */
    --cc-mark: #f44c2d;
    --cc-wash: #FFE1EF;
    --cc-power-green: #84D136;
@@ -173,9 +169,23 @@
     transition: none;
   }
 
-  .anim-stage-main[data-mode="creative-commons"] {
+  [data-mode="creative-commons"] .cc-mono {
     animation: none;
-    clip-path: none;
+    transform:
+      translate(var(--hero-dx, 0px), var(--hero-dy, 0px))
+      scale(var(--hero-scale, 0.3146));
+  }
+
+  [data-mode="creative-commons"] .cc-sticker {
+    animation: none;
+    opacity: 1;
+  }
+
+  /* #monogramWrap only to outrank the plain [data-mode] .cc-path rule
+     further down, which sets opacity: 1 for beat one. */
+  #monogramWrap[data-mode="creative-commons"] .cc-path {
+    animation: none;
+    opacity: 0;
   }
 }
 
@@ -183,6 +193,17 @@
 
 .anim-stage {
   --mono-w: min(1200px, 80vmin, 90vw);
+  --cluster-start: 1.4s;
+  --cluster-step: 0.2s;
+  /* How far a hover takes the peel. 2 = folded over and gone from the
+     stage; 1 stops with it lying face-down beside its spot; ~0.4 just
+     turns a corner up. */
+  --peel: 2;
+  --peel-in: 0.65s;
+  --peel-out: 0.4s;
+  /* Resists, releases, then flies - and snaps back down flat. */
+  --peel-ease-in: cubic-bezier(0.45, 0.05, 0.75, 0.6);
+  --peel-ease-out: cubic-bezier(0.25, 1, 0.5, 1);
   position: relative;
   height: 100dvh;
   width: 100vw;
@@ -573,57 +594,215 @@
 }
 
 /* =====================================================================
-   MODE 6 — Creative Commons: © flashes over the labels, then the C
-   multiplies into a tiled grid across the canvas
+   MODE 6 — Creative Commons
    ===================================================================== */
 
 [data-mode="creative-commons"] .cc-path {
-    opacity: 0;
+    opacity: 1;
 }
 
-/* Tiled wallpaper: */
-.anim-stage-main {
-    background-image: none;
-    background-repeat: repeat;
-    background-size: 40vmin 40vmin;
-    background-position: 35% 50%;
+[data-mode="creative-commons"] .cc-mono {
+    transform-origin: 50% 50%;
+    animation-name: ccShrinkToSticker;
+    animation-duration: 0.4s;
+    animation-timing-function: cubic-bezier(0.6, -0.28, 0.33, 1);
+    animation-delay: 0.4s;
+    animation-fill-mode: both;
 }
 
-.anim-stage-main[data-mode="creative-commons"] {
-    background-image: url('assets/animation/creative-commons.png');
-    /* steps() turns the left-to-right clip-path sweep into discrete jumps,
-       so columns of the tiled copyright mark snap into view one at a time
-       instead of a smooth continuous wipe. */
-    animation: ccColumnReveal 1.4s steps(20, end) forwards;
+@keyframes ccShrinkToSticker {
+    from {
+        transform: translate(0, 0) scale(1);
+    }
+    to {
+        transform:
+            translate(var(--hero-dx, 0px), var(--hero-dy, 0px))
+            scale(var(--hero-scale, 0.3146));
+    }
 }
-
-@keyframes ccColumnReveal {
-    from { clip-path: inset(0 100% 0 0); }
-    to   { clip-path: inset(0 0 0 0); }
-}
-
-.cc-copyright {
-    position: absolute;
-    top: 50%;
-    width: 55.78%;
-    aspect-ratio: 1;
-    transform: translate(-50%, -50%);
-    opacity: 0;
+.cc-sticker {
     display: none;
+    filter: drop-shadow(0px 4px 2px rgba(0, 0, 0, 0.2));
+}
+
+[data-mode="creative-commons"] .cc-sticker {
+    display: block;
+    animation-name: ccSnapIn;
+    animation-duration: 0.4s;
+    animation-timing-function: linear;
+    animation-delay: 1s;
+    animation-fill-mode: both;
+}
+
+[data-mode="creative-commons"] .cc-path {
+    animation-name: ccSnapOut;
+    animation-duration: 0.2s;
+    animation-timing-function: linear;
+    animation-delay: 1s;
+    animation-fill-mode: both;
+}
+
+.cc-sticker-face { fill: #fff; }
+.cc-sticker-ring { fill: none; stroke: #1a1a1a; stroke-width: 40; }
+.cc-sticker-marks { fill: #1a1a1a; }
+
+@keyframes ccSnapIn  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ccSnapOut { from { opacity: 1; } to { opacity: 0; } }
+
+.fx-sticker-cluster {
+    container-type: inline-size;
+    --u: calc(100cqw / 1920);
+    z-index: 1;
+}
+
+[data-mode="creative-commons"] .fx-sticker-cluster {
+    display: block;
+}
+
+.cc-cluster-sticker {
+    position: absolute;
+    left: calc(var(--col) + var(--x) * var(--u));
+    top: calc(50% + (var(--y) - 540) * var(--u));
+    width: calc(var(--s) * var(--u));
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    opacity: 0;
+    filter: drop-shadow(0 calc(4 * var(--u)) calc(4 * var(--u)) rgba(0, 0, 0, 0.2));
+}
+
+.cc-cluster-art {
+    display: block;
+    width: 100%;
+    height: 100%;
+    rotate: var(--r);
+}
+
+[data-mode="creative-commons"] .monogram-wrap {
+    animation: ccSnapOut 0s linear var(--cluster-start) both;
     pointer-events: none;
 }
 
-.cc-copyright-left { left: 28.82%; }
-.cc-copyright-right { left: 79.74%; }
-
-[data-mode="creative-commons"] .cc-copyright {
-    display: block;
-    opacity: 0;
-    /* animation: ccRevealLabel 0.4s steps(1) forwards; */
+[data-mode="creative-commons"] .cc-cluster-sticker {
+    animation-name: ccSnapIn;
+    animation-duration: 0s;
+    animation-delay: calc(var(--cluster-start) + var(--i) * var(--cluster-step));
+    animation-fill-mode: both;
 }
 
-@keyframes ccRevealLabel {
-    to { opacity: 0; visibility: hidden; }
+/* ── Hover: the sticker folds up and peels off the stage ─────────────
+ *
+ * A real peel is one straight FOLD LINE travelling across the sticker.
+ * Ahead of the line the sticker is still stuck down; behind it, the
+ * sticker has flipped over the line and is lying on its back. So:
+ *
+ *   .cc-peel        the window. A square 1.25x the sticker, turned
+ *                   45deg, overflow:hidden. Its BOTTOM edge is the
+ *                   fold line. Sliding the window is what makes the
+ *                   line travel.
+ *   .cc-peel-inner  slides back by the same amount, so the artwork
+ *                   stays nailed to the stage while the line moves.
+ *   .cc-peel-face   the sticker, upright. It never moves - it is only
+ *                   eaten away as the fold line passes over it.
+ *   .cc-peel-back   the blank underside: the same disc mirrored across
+ *                   the fold line, painted over the face. That mirror
+ *                   is the whole trick - it is what makes the sticker
+ *                   look like it is turning over rather than sliding.
+ *
+ * One number drives it. Call the fold line's distance from the centre
+ * k, in sticker widths: k = 0.6 - 1.2 * --peel.
+ *
+ *   --peel 0     line at 0.6, just clear of the disc: sticker whole
+ *   --peel ~0.4  a good wedge turned up, the CC still readable
+ *   --peel 1     line at -0.6, past the far edge: the sticker is off
+ *                its spot and lying face-down beside it
+ *   --peel 2     the flap has slid on out of the window and gone
+ *
+ * The window is 1.25 sticker widths deep, which is what sets that last
+ * number: the flap travels at twice the fold line's speed, so it runs
+ * into the window's far edge just shy of --peel 2 and is eaten by it.
+ * Deepen the window and the sticker lingers longer before it clears -
+ * but keep the two percentages below exact reciprocals (1.25 and 80%),
+ * or the face lands half a pixel off the slot and every sticker's edge
+ * shifts at rest.
+ *
+ * Expressed as percentages of each piece's own box:
+ *   window   translateY  80k - 50  =  -2 - 96 * --peel
+ *   inner    translateY  the negative of that
+ *   back     translateY  200k      =  120 - 240 * --peel
+ *
+ * --p is which way it peels, +1 or -1, set per sticker by the JS; it
+ * mirrors the whole thing left-right. */
+
+.cc-peel {
+    position: absolute;
+    inset: -12.5%;         
+    overflow: hidden;
+    pointer-events: none;
+    transform: rotate(calc(var(--p) * -45deg)) translateY(-2%);
+    transition: transform var(--peel-out) var(--peel-ease-out);
+}
+
+.cc-peel-inner {
+    position: absolute;
+    inset: 0;
+    transform: translateY(2%);
+    transition: transform var(--peel-out) var(--peel-ease-out);
+}
+
+.cc-peel-face,
+.cc-peel-back {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 80%;
+    height: 80%;
+}
+
+.cc-peel-face {
+    transform: rotate(calc(var(--p) * 45deg));
+}
+
+.cc-peel-back {
+    border-radius: 50%;
+    transform:
+        translateY(120%)
+        scaleY(-1)
+        rotate(calc(var(--p) * 45deg));
+    background: linear-gradient(calc(var(--p) * 135deg), #f1efe9, #c4c1b9);
+    transition: transform var(--peel-out) var(--peel-ease-out);
+}
+
+.cc-peel-hit {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    pointer-events: auto;
+}
+
+@media (hover: hover) {
+    .cc-cluster-sticker:hover {
+        z-index: 2;        
+    }
+
+    .cc-cluster-sticker:hover .cc-peel {
+        transform:
+            rotate(calc(var(--p) * -45deg))
+            translateY(calc(-2% - var(--peel) * 96%));
+        transition: transform var(--peel-in) var(--peel-ease-in);
+    }
+
+    .cc-cluster-sticker:hover .cc-peel-inner {
+        transform: translateY(calc(2% + var(--peel) * 96%));
+        transition: transform var(--peel-in) var(--peel-ease-in);
+    }
+
+    .cc-cluster-sticker:hover .cc-peel-back {
+        transform:
+            translateY(calc(120% - var(--peel) * 240%))
+            scaleY(-1)
+            rotate(calc(var(--p) * 45deg));
+        transition: transform var(--peel-in) var(--peel-ease-in);
+    }
 }
 
 /* =====================================================================

@@ -47,14 +47,7 @@
 
 /* ─── CC Fest · Monogram mode switcher ─────────────────────────────────
  * Owner: Shristi
- *
- * Clicking a .mode-btn swaps #monogramWrap's [data-mode] — animations.css
- * keys each mode's look (color, transforms, etc.) off that attribute on
- * the shared monogram markup. Also updates the "10 years of ___" label,
- * swaps in that mode's explainer copy, and keeps each button's selected
- * state (.is-active + aria-selected) in sync.
  * ─────────────────────────────────────────────────────────────────── */
-
 (function () {
   const modesNav = document.querySelector('.modes-list');
   const monogramWrap = document.getElementById('monogramWrap');
@@ -90,8 +83,6 @@
   }
 
   if (stage) {
-    // animationiteration bubbles up from .cc-unit-left; cradleBeat's period
-    // is offset so its boundary lands on the collision (see animations.css).
     stage.addEventListener('animationiteration', function (e) {
       if (e.animationName !== 'cradleBeat') return;
       stage.dataset.ccTheme = nextTheme();
