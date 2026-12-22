@@ -193,17 +193,6 @@
 
 .anim-stage {
   --mono-w: min(1200px, 80vmin, 90vw);
-  --cluster-start: 1.4s;
-  --cluster-step: 0.2s;
-  /* How far a hover takes the peel. 2 = folded over and gone from the
-     stage; 1 stops with it lying face-down beside its spot; ~0.4 just
-     turns a corner up. */
-  --peel: 2;
-  --peel-in: 0.65s;
-  --peel-out: 0.4s;
-  /* Resists, releases, then flies - and snaps back down flat. */
-  --peel-ease-in: cubic-bezier(0.45, 0.05, 0.75, 0.6);
-  --peel-ease-out: cubic-bezier(0.25, 1, 0.5, 1);
   position: relative;
   height: 100dvh;
   width: 100vw;
@@ -597,8 +586,26 @@
    MODE 6 — Creative Commons
    ===================================================================== */
 
+.anim-stage[data-mode="creative-commons"] {
+    --hero-start: 1s;
+    --cluster-start: 1.4s;
+    --cluster-step: 0.2s;
+    --peel: 0.24;
+    --peel-off: 1;
+    --fly: 90vmax;
+    --peel-in: 0.4s;
+    --peel-out: 0.4s;
+    --peel-off-dur: 0.3s;
+    --peel-ease-in: cubic-bezier(0.45, 0.05, 0.75, 0.6);
+    --peel-ease-out: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
 [data-mode="creative-commons"] .cc-path {
     opacity: 1;
+}
+
+[data-mode="creative-commons"] .anim-stage-main {
+    background: var(--cc-wash);
 }
 
 [data-mode="creative-commons"] .cc-mono {
@@ -612,33 +619,20 @@
 
 @keyframes ccShrinkToSticker {
     from {
-        transform: translate(0, 0) scale(1);
+        transform: scale(1) translate(0, 0);
     }
     to {
         transform:
-            translate(var(--hero-dx, 0px), var(--hero-dy, 0px))
-            scale(var(--hero-scale, 0.3146));
+            scale(var(--hero-scale, 0.3146))
+            translate(-0.0386%, -1.5633%);
     }
-}
-.cc-sticker {
-    display: none;
-    filter: drop-shadow(0px 4px 2px rgba(0, 0, 0, 0.2));
-}
-
-[data-mode="creative-commons"] .cc-sticker {
-    display: block;
-    animation-name: ccSnapIn;
-    animation-duration: 0.4s;
-    animation-timing-function: linear;
-    animation-delay: 1s;
-    animation-fill-mode: both;
 }
 
 [data-mode="creative-commons"] .cc-path {
     animation-name: ccSnapOut;
     animation-duration: 0.2s;
     animation-timing-function: linear;
-    animation-delay: 1s;
+    animation-delay: var(--hero-start);
     animation-fill-mode: both;
 }
 
@@ -678,7 +672,7 @@
 }
 
 [data-mode="creative-commons"] .monogram-wrap {
-    animation: ccSnapOut 0s linear var(--cluster-start) both;
+    animation: ccSnapOut 0s ease out var(--hero-start) both;
     pointer-events: none;
 }
 
@@ -689,64 +683,33 @@
     animation-fill-mode: both;
 }
 
-/* ── Hover: the sticker folds up and peels off the stage ─────────────
- *
- * A real peel is one straight FOLD LINE travelling across the sticker.
- * Ahead of the line the sticker is still stuck down; behind it, the
- * sticker has flipped over the line and is lying on its back. So:
- *
- *   .cc-peel        the window. A square 1.25x the sticker, turned
- *                   45deg, overflow:hidden. Its BOTTOM edge is the
- *                   fold line. Sliding the window is what makes the
- *                   line travel.
- *   .cc-peel-inner  slides back by the same amount, so the artwork
- *                   stays nailed to the stage while the line moves.
- *   .cc-peel-face   the sticker, upright. It never moves - it is only
- *                   eaten away as the fold line passes over it.
- *   .cc-peel-back   the blank underside: the same disc mirrored across
- *                   the fold line, painted over the face. That mirror
- *                   is the whole trick - it is what makes the sticker
- *                   look like it is turning over rather than sliding.
- *
- * One number drives it. Call the fold line's distance from the centre
- * k, in sticker widths: k = 0.6 - 1.2 * --peel.
- *
- *   --peel 0     line at 0.6, just clear of the disc: sticker whole
- *   --peel ~0.4  a good wedge turned up, the CC still readable
- *   --peel 1     line at -0.6, past the far edge: the sticker is off
- *                its spot and lying face-down beside it
- *   --peel 2     the flap has slid on out of the window and gone
- *
- * The window is 1.25 sticker widths deep, which is what sets that last
- * number: the flap travels at twice the fold line's speed, so it runs
- * into the window's far edge just shy of --peel 2 and is eaten by it.
- * Deepen the window and the sticker lingers longer before it clears -
- * but keep the two percentages below exact reciprocals (1.25 and 80%),
- * or the face lands half a pixel off the slot and every sticker's edge
- * shifts at rest.
- *
- * Expressed as percentages of each piece's own box:
- *   window   translateY  80k - 50  =  -2 - 96 * --peel
- *   inner    translateY  the negative of that
- *   back     translateY  200k      =  120 - 240 * --peel
- *
- * --p is which way it peels, +1 or -1, set per sticker by the JS; it
- * mirrors the whole thing left-right. */
+[data-mode="creative-commons"] .cc-hero-sticker {
+    animation-delay: var(--hero-start);
+}
+
+.cc-cluster-sticker {
+    --peel-now: 0;
+    --peel-dur: var(--peel-out);
+    --peel-ease: var(--peel-ease-out);
+    transition: translate var(--peel-dur) var(--peel-ease);
+}
 
 .cc-peel {
     position: absolute;
     inset: -12.5%;         
     overflow: hidden;
     pointer-events: none;
-    transform: rotate(calc(var(--p) * -45deg)) translateY(-2%);
-    transition: transform var(--peel-out) var(--peel-ease-out);
+    transform:
+        rotate(calc(var(--p) * -45deg))
+        translateY(calc(-2% - var(--peel-now) * 96%));
+    transition: transform var(--peel-dur) var(--peel-ease);
 }
 
 .cc-peel-inner {
     position: absolute;
     inset: 0;
-    transform: translateY(2%);
-    transition: transform var(--peel-out) var(--peel-ease-out);
+    transform: translateY(calc(2% + var(--peel-now) * 96%));
+    transition: transform var(--peel-dur) var(--peel-ease);
 }
 
 .cc-peel-face,
@@ -765,11 +728,11 @@
 .cc-peel-back {
     border-radius: 50%;
     transform:
-        translateY(120%)
+        translateY(calc(120% - var(--peel-now) * 240%))
         scaleY(-1)
         rotate(calc(var(--p) * 45deg));
     background: linear-gradient(calc(var(--p) * 135deg), #f1efe9, #c4c1b9);
-    transition: transform var(--peel-out) var(--peel-ease-out);
+    transition: transform var(--peel-dur) var(--peel-ease);
 }
 
 .cc-peel-hit {
@@ -777,32 +740,61 @@
     inset: 0;
     border-radius: 50%;
     pointer-events: auto;
+    cursor: pointer;
 }
 
 @media (hover: hover) {
     .cc-cluster-sticker:hover {
-        z-index: 2;        
+        --peel-now: var(--peel);
+        --peel-dur: var(--peel-in);
+        --peel-ease: var(--peel-ease-in);
     }
+}
 
-    .cc-cluster-sticker:hover .cc-peel {
-        transform:
-            rotate(calc(var(--p) * -45deg))
-            translateY(calc(-2% - var(--peel) * 96%));
-        transition: transform var(--peel-in) var(--peel-ease-in);
-    }
+.cc-cluster-sticker.is-peeled {
+    --peel-now: var(--peel-off);
+    --peel-dur: var(--peel-off-dur);
+    --peel-ease: var(--peel-ease-in);
+    z-index: 2;
+    transition: translate
+        var(--peel-off-dur) var(--peel-ease-in) var(--peel-off-dur);
+    translate:
+        calc(-50% - var(--p) * var(--fly))
+        calc(-50% - var(--fly));
+}
 
-    .cc-cluster-sticker:hover .cc-peel-inner {
-        transform: translateY(calc(2% + var(--peel) * 96%));
-        transition: transform var(--peel-in) var(--peel-ease-in);
-    }
+.cc-cluster-sticker.is-peeled .cc-peel-hit {
+    pointer-events: none;
+}
 
-    .cc-cluster-sticker:hover .cc-peel-back {
-        transform:
-            translateY(calc(120% - var(--peel) * 240%))
-            scaleY(-1)
-            rotate(calc(var(--p) * 45deg));
-        transition: transform var(--peel-in) var(--peel-ease-in);
-    }
+.fx-sticker-cluster.is-resetting .cc-cluster-sticker {
+    --peel-dur: 0s;
+}
+
+.cc-reset {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: calc(220 * var(--u));
+    line-height: 1;
+    color: var(--cc-mark);
+    cursor: pointer;
+    pointer-events: auto;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.4s ease, visibility 0s linear 0.4s;
+}
+
+.fx-sticker-cluster.is-empty .cc-reset {
+    opacity: 1;
+    visibility: visible;
+    transition:
+        opacity 0.4s ease var(--peel-off-dur),
+        visibility 0s linear var(--peel-off-dur);
 }
 
 /* =====================================================================
