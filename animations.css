@@ -25,7 +25,7 @@
 
 /* Collision palettes*/
 [data-cc-theme="1"]{ --cc-mark: #732DF4; --cc-wash: #E1E9FF; }
-[data-cc-theme="2"]{ --cc-mark: #F4872D; --cc-wash: #FFE1E6; }
+[data-cc-theme="2"]{ --cc-mark: #FF4AED; --cc-wash: #FFE0D7; }
 [data-cc-theme="3"]{ --cc-mark: #2D5FF4; --cc-wash: #D7DBFF; }
 
 /* ── Keyframes ─────────────────────────────────────────────────────── */
@@ -339,6 +339,17 @@
 .cc-path {
     fill: var(--cc-mark);
     transition: fill 0.3s ease, stroke 0.3s ease, opacity 0.3s ease;
+}
+
+/* Squares up .cc-path-box: geometry only, never painted, never hit.
+   display:none keeps it out of the box everywhere else - an SVG element
+   that is not displayed contributes nothing to getBBox, so every other
+   mode sees the C's own 586.391 x 687. Switched on under MODE 10. */
+.cc-path-pad {
+    display: none;
+    fill: none;
+    stroke: none;
+    pointer-events: none;
 }
 
 .cc-wash {
@@ -1071,65 +1082,87 @@
 }
 
 /* =====================================================================
-   MODE 10 — Coding: power on or off
+   MODE 10 — Coding: punch card
    ===================================================================== */
+/* The reveal runs in three beats. 1: the square outline draws itself
+   on. 2: the two boxes slide apart until they are flush. 3: the canvas
+   takes over and the pixelation steps down - coding-power.js waits out
+   the 0.5s + 0.6s above before it paints, so keep the two in step. */
 
-[data-mode="coding"] .cc-path {
-    opacity: 0;
-}
-
-.cc-power-ring,
-.cc-power-line {
-    fill: var(--cc-power-color, var(--cc-mark));
-    opacity: 0;
-    display: none;
-}
-
-[data-mode="coding"] .cc-power-ring,
-[data-mode="coding"] .cc-power-line {
+/* 1 - the outline forms. 2748 is 4 x 687, the square's own perimeter,
+   so one dash the length of the path draws it from nothing. */
+[data-mode="coding"] .cc-path-pad {
     display: block;
+    stroke: var(--cc-pixel-grid);
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 2748;
+    stroke-dashoffset: 2748;
+    animation: cc-pad-draw 0.5s ease forwards;
 }
 
-[data-mode="coding"] .cc-power-ring {
-    opacity: 1;
+@keyframes cc-pad-draw {
+    to { stroke-dashoffset: 0; }
 }
 
-.cc-power-spin {
-    transform-box: fill-box;
-    transform-origin: 50% 50%;
-    transform: rotate(90deg);
+/* 2 - the boxes overlap by 107 units, so 53.5 each way seats them flush:
+   the left box's right edge against the right box's left edge. */
+[data-mode="coding"] .cc-path-box-left,
+[data-mode="coding"] .cc-path-box-right {
+    animation-duration: 0.6s;
+    animation-timing-function: ease-in-out;
+    animation-delay: 0.4s;
+    animation-fill-mode: both;
 }
 
-[data-mode="coding"] .cc-power-spin {
-    transition: transform 0.4s cubic-bezier(0.32, 1, 0.4, 1);
+[data-mode="coding"] .cc-path-box-left  { animation-name: cc-box-left; }
+[data-mode="coding"] .cc-path-box-right { animation-name: cc-box-right; }
+
+@keyframes cc-box-left  { to { transform: translateX(-53.5px); } }
+@keyframes cc-box-right { to { transform: translateX(53.5px); } }
+
+[data-mode="coding"].is-pixelating .cc-path,
+[data-mode="coding"].is-pixelating .cc-path-pad {
+    opacity: 0;
+    transition: none;
 }
 
-[data-mode="coding"] .cc-power-line {
-    transform-box: fill-box;
-    transform-origin: center;
-    transform: scale(0.3);
-    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s, opacity 0.3s ease 0.15s;
+.fx-coding {
+    --cc-pixel-on: var(--cc-mark);
+    /* Unpunched cells stay empty - outline only, the wash showing
+       through. Give this a colour to fill them in instead. */
+    --cc-pixel-off: transparent;
+    --cc-pixel-grid: var(--ink);
 }
 
-#monogramWrap[data-mode="coding"]:hover .cc-power-spin {
-    transform: rotate(0deg);
-    transform: scale(1)
+/* One card per C, placed as a percentage of the 1167 x 687 viewBox the
+   layer spans. The cards sit slightly outside it, so nothing clips. */
+.cc-card {
+    position: absolute;
+    display: grid;
+    box-sizing: border-box;
 }
 
-#monogramWrap[data-mode="coding"]:hover .cc-power-line {
-    opacity: 1;
-    transform: scale(1);
+.cc-card > * {
+    box-sizing: border-box;
 }
 
-[data-mode="coding"] .cc-power-left,
-[data-mode="coding"] .cc-power-right {
-    cursor: pointer;
-    transform-box: fill-box;
-    transform-origin: center;
-    transition: transform 0.15s ease;
+.grid-on  { background: var(--cc-pixel-on); }
+.grid-off { background: var(--cc-pixel-off); }
+
+/* The rule belongs to the finished card, so .has-rule only lands on the
+   last level. Left and top on the card, right and bottom on each cell:
+   that way a shared edge is drawn once and stays 1px. */
+.cc-card.has-rule {
+    border-left: 1px solid var(--cc-pixel-grid);
+    border-top: 1px solid var(--cc-pixel-grid);
 }
 
-[data-mode="coding"] .cc-power-left.is-pressed,
-[data-mode="coding"] .cc-power-right.is-pressed {
-    transform: scale(0.88);
+.cc-card.has-rule > * {
+    border-right: 1px solid var(--cc-pixel-grid);
+    border-bottom: 1px solid var(--cc-pixel-grid);
+}
+
+[data-mode="coding"] .fx-coding {
+    display: block;
 }
