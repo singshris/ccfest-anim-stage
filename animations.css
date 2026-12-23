@@ -449,30 +449,19 @@
     display: block;
 }
 
-/* rough.js writes stroke and stroke-width as presentation attributes,
-   which CSS outranks - so the pen keeps taking its colour and weight
-   from the same place the clean outline did. */
+/* No stroke-width here on purpose. CSS outranks the presentation
+   attributes rough.js writes, and one rule covers both of its passes -
+   so a width here overrode strokeWidth and fillWeight at once and
+   pinned the outline and the hatching to the same weight. They are set
+   per pass in creativity-scribble.js instead. */
 [data-mode="creativity"] .cc-path-rough path {
     fill: none;
+    /* stroke-linecap: round;
+    stroke-linejoin: round; */
+}
+
+[data-mode="creativity"] .cc-path-rough .cc-rough-line {
     stroke: var(--muted);
-    stroke-width: 0.1rem;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-.cc-scribble-group {
-    opacity: 0;
-    display: none;
-    pointer-events: none;
-}
-
-[data-mode="creativity"] .cc-scribble-group {
-    opacity: 1;
-    display: block;
-}
-
-.cc-scribble {
-    fill: var(--cc-mark);
 }
 
 /* =====================================================================
