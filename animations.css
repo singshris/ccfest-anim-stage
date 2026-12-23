@@ -385,40 +385,6 @@
 @media (min-width: 2460px) { .cc-wash { --fs: 880; } }
 @media (min-width: 3060px) { .cc-wash { --fs: 965; } }
 
-/* Both lines sit flush to the same left edge and run taut to their own
-   --bleed, the share of the window they span: 115% for FEST, 109.59%
-   for 2026, straight off the comps, both opening to 121.52% by 576.
-
-   --fill is that same target measured in em. It used to be a constant,
-   because a 35vw em and a 115vw line were both the window times
-   something. Now the em is a fixed number of pixels, so the division
-   has to happen for real.
-
-   Divided by 4, not 3. Figma tracks between glyphs; browsers put a
-   gap after the last one as well, so the same design needs a slightly
-   smaller number here than the comp lists.
-
-   em, not %. A percentage letter-spacing resolves against font-size,
-   so `* 1%` would be the same number a hundred times smaller - near
-   enough no tracking at all, and both lines overrun by about a third.
-
-   --track is the by-eye correction on top, in em, and each line gets
-   its own. It has to: the formula only knows the whole word's advance,
-   not that F E S T are four different widths while 2 0 2 6 are all
-   the same, so one number cannot sit right on both. Negative presses
-   the letters together. The cost is that the line comes in short of
-   its --bleed by 4 x --track, so keep these small. */
-/* Why the block read top-heavy: a line box is not the letters. This
-   face reserves 0.24em under the baseline for descenders and neither
-   FEST nor 2026 has one - their ink stops 0.004em below it. Add
-   line-height 0.75, shorter than the 1.035em content box, and the
-   glyphs spill out of the box at both ends. So the boxes were being
-   distributed perfectly evenly while the ink inside them sat 0.0594em
-   high: FEST's cap clipped off the top, an empty band under 2026.
-   That figure is independent of line-height - it cancels.
-
-   text-box trims each box to the ink that is really there, cap height
-   down to baseline, so centring the boxes centres what you can see. */
 .cc-wash-top,
 .cc-wash-bottom {
     text-box: trim-both cap alphabetic;
@@ -441,9 +407,6 @@
                 - 0.0000019439 * var(--wdth) * var(--wght));
 }
 
-/* Firefox has no text-box yet. Nothing is trimmed there, so the boxes
-   are the full 0.75em again and want no gap - and the ink sits that
-   same 0.0594em high, which is a straight nudge down. */
 @supports not (text-box: trim-both cap alphabetic) {
     .cc-wash {
         gap: 0;
@@ -952,15 +915,14 @@
 .cc-magnet-prong {
     fill: #f8f8f8;
     stroke: #000;
-    stroke-width: 3px;
-
+    stroke-width: 2px;
     vector-effect: non-scaling-stroke;
 }
 
 .cc-magnet-red {
-    fill: #f44c2d;
+    fill: var(--cc-mark);
     stroke: #000;
-    stroke-width: 3px;
+    stroke-width: 2px;
     vector-effect: non-scaling-stroke;
    
 }
@@ -968,7 +930,7 @@
 .cc-magnet-blue {
     fill: #2f35e2;
     stroke: #000;
-    stroke-width: 3px;
+    stroke-width: 2px;
     vector-effect: non-scaling-stroke;
 }
 
@@ -1084,13 +1046,7 @@
 /* =====================================================================
    MODE 10 — Coding: punch card
    ===================================================================== */
-/* The reveal runs in three beats. 1: the square outline draws itself
-   on. 2: the two boxes slide apart until they are flush. 3: the canvas
-   takes over and the pixelation steps down - coding-power.js waits out
-   the 0.5s + 0.6s above before it paints, so keep the two in step. */
 
-/* 1 - the outline forms. 2748 is 4 x 687, the square's own perimeter,
-   so one dash the length of the path draws it from nothing. */
 [data-mode="coding"] .cc-path-pad {
     display: block;
     stroke: var(--cc-pixel-grid);
@@ -1105,8 +1061,6 @@
     to { stroke-dashoffset: 0; }
 }
 
-/* 2 - the boxes overlap by 107 units, so 53.5 each way seats them flush:
-   the left box's right edge against the right box's left edge. */
 [data-mode="coding"] .cc-path-box-left,
 [data-mode="coding"] .cc-path-box-right {
     animation-duration: 0.6s;
@@ -1129,14 +1083,18 @@
 
 .fx-coding {
     --cc-pixel-on: var(--cc-mark);
-    /* Unpunched cells stay empty - outline only, the wash showing
-       through. Give this a colour to fill them in instead. */
     --cc-pixel-off: transparent;
     --cc-pixel-grid: var(--ink);
+    --cc-punch: 70%;
+    --cc-index-pad: 24px;
+    --cc-index-size: 12px;
+    --cc-punch-ms: 180ms;
+    --cc-lift-hold: 600ms;
+    --cc-lift-ms: 300ms;
+    --cc-lift-step: 420ms;
+    --cc-lift-dist: 12px;
+    --cc-lift-shadow: var(--cc-pixel-grid);
 }
-
-/* One card per C, placed as a percentage of the 1167 x 687 viewBox the
-   layer spans. The cards sit slightly outside it, so nothing clips. */
 .cc-card {
     position: absolute;
     display: grid;
@@ -1150,17 +1108,89 @@
 .grid-on  { background: var(--cc-pixel-on); }
 .grid-off { background: var(--cc-pixel-off); }
 
-/* The rule belongs to the finished card, so .has-rule only lands on the
-   last level. Left and top on the card, right and bottom on each cell:
-   that way a shared edge is drawn once and stays 1px. */
+.cc-card.has-rule.is-bare,
+.cc-card.has-rule.is-bare > * {
+    border-width: 0;
+}
+
+.cc-card.has-rule.is-bare > .cc-index {
+    opacity: 0;
+}
+
 .cc-card.has-rule {
     border-left: 1px solid var(--cc-pixel-grid);
     border-top: 1px solid var(--cc-pixel-grid);
 }
 
+.cc-card.has-rule + .cc-card.has-rule {
+    border-left-width: 0;
+}
+
 .cc-card.has-rule > * {
     border-right: 1px solid var(--cc-pixel-grid);
     border-bottom: 1px solid var(--cc-pixel-grid);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: auto;
+}
+
+.fx-coding.is-full .cc-card.has-rule {
+    border-top-color: transparent;
+}
+
+.fx-coding.is-full .cc-card.has-rule > * {
+    border-bottom-color: transparent;
+}
+
+.cc-card.has-rule,
+.cc-card.has-rule > * {
+    transition: border-color var(--cc-punch-ms) ease;
+}
+
+.cc-card.has-rule .grid-on {
+    background: none;
+}
+
+.cc-card.has-rule .grid-on::before {
+    content: "";
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    background: var(--cc-pixel-on);
+    transition: width var(--cc-punch-ms) ease,
+                height var(--cc-punch-ms) ease,
+                border-radius var(--cc-punch-ms) ease;
+}
+.cc-card.has-rule:not(.is-bare) .grid-on::before {
+    animation: cc-lift var(--cc-lift-ms) ease-out 2 alternate both;
+    animation-delay: calc(var(--cc-lift-hold) + var(--p, 0) * var(--cc-lift-step));
+}
+
+@keyframes cc-lift {
+    from {
+        transform: translate(0, 0);
+        box-shadow: 0 0 0 var(--cc-lift-shadow);
+    }
+    to {
+        transform: translate(calc(-1 * var(--cc-lift-dist)),
+                             calc(-1 * var(--cc-lift-dist)));
+        box-shadow: var(--cc-lift-dist) var(--cc-lift-dist) 0 var(--cc-lift-shadow);
+    }
+}
+
+.cc-card.has-rule .grid-on.is-punched::before {
+    width: var(--cc-punch);
+    height: var(--cc-punch);
+    border-radius: 50%;
+}
+
+.cc-index {
+    font-family: Futura, "Futura PT", "Century Gothic", "Avenir Next", sans-serif;
+    font-weight: 400;
+    font-size: var(--cc-index-size);
+    line-height: 1;
+    color: var(--cc-pixel-grid);
 }
 
 [data-mode="coding"] .fx-coding {
