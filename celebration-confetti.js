@@ -11,7 +11,7 @@
   const SPREAD = 60; // degrees of random scatter around the aim angle
   const GRAVITY = 1200; // px/s^2
   const LIFETIME = 3; // seconds a particle survives before it's removed
-  const PARTICLES_PER_TICK = 6; // spawned per cannon per frame while held
+  const PARTICLES_PER_TICK = 4; // spawned per cannon per frame while held
   const DEMO_BURST_AMOUNT = 20; // one-off hint burst when the mode is selected
   const MIN_VELOCITY = 400; // px/s
   const MAX_VELOCITY = 800; // px/s
@@ -21,7 +21,7 @@
   // Fraction of the C's own half-width used as the counter-space
   // (gap) radius — where confetti actually emerges from.
   const GAP_RADIUS_FRACTION = 0.2;
-  const palette = ["#abcd5e", "#14976b", "#2b67af", "#62b6de", "#f589a3", "#ef562f", "#fc8405", "#f9d531"];
+  const palette = ["#abcd5e", "#14976b", "#62b6de", "#f589a3", "#ef562f", "#fc8405", "#f9d531"];
 
   let stageEl, monogramWrap, canvasHost, canvas, ctx;
   let pathLeft, pathRight;
