@@ -143,14 +143,6 @@
 /* ── Reduced motion: disable everything ───────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
-  /* The scribble's idle wobble is a continuously animated SVG filter, so
-     it has to be switched off here too — creativity-scribble.js skips the
-     draw-in under reduced motion and never adds .cc-scribble-alive, but this
-     also covers a scribble left mid-wobble when the setting changes. */
-  .cc-scribble-alive {
-    filter: none;
-  }
-
   .anim-nav,
   .anim-hero-title,
   .anim-hero-rule,
@@ -263,7 +255,7 @@
 }
 
 .stage-intro { 
-    z-index: 2; 
+    z-index: 4; 
     width: max-content;
     max-width: 180px;
     white-space: nowrap;
@@ -284,7 +276,7 @@
     display: flex;
     flex-direction: column;
     line-height: 100%;
-    z-index: 2;
+    z-index: 4;
     pointer-events: none;
     -webkit-user-select: none;
     user-select: none;
@@ -307,7 +299,7 @@
     position: absolute;
     left: calc(var(--page-pad) * 0.5);
     bottom: 3.25rem;
-    z-index: 2;
+    z-index: 4;
     max-width: 72ch;
     margin: 0;
     font-family: Anybody, sans-serif;
@@ -441,6 +433,33 @@
     stroke-width: 0.6rem;
 }
 
+/* The hand-drawn copy stands in for the true one. .has-rough is only
+   on the wrap once rough.js has actually drawn, so if the bundle
+   fails to load the clean outline above is still what shows. */
+.cc-path-rough {
+    display: none;
+    pointer-events: none;
+}
+
+#monogramWrap.has-rough[data-mode="creativity"] .cc-path {
+    stroke: none;
+}
+
+[data-mode="creativity"] .cc-path-rough {
+    display: block;
+}
+
+/* rough.js writes stroke and stroke-width as presentation attributes,
+   which CSS outranks - so the pen keeps taking its colour and weight
+   from the same place the clean outline did. */
+[data-mode="creativity"] .cc-path-rough path {
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 0.1rem;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
 .cc-scribble-group {
     opacity: 0;
     display: none;
@@ -454,10 +473,6 @@
 
 .cc-scribble {
     fill: var(--cc-mark);
-}
-
-.cc-scribble-alive {
-    filter: url(#scribbleWiggle);
 }
 
 /* =====================================================================
@@ -492,8 +507,6 @@
 }
 .cc-connection-hit {
     fill: transparent;
-    /* `all`, not the visiblePainted default: a fill at zero alpha should
-       still be hit. */
     pointer-events: all;
 }
 
@@ -978,11 +991,12 @@
     100% { opacity: 1; transform: scale(1); }
 }
 
-.cc-magnet-spark-flow-top {
+/* . */
+[data-mode="community"] .cc-magnet-spark-flow-top {
     animation: magnetSparkFlowDown 1.1s linear infinite;
 }
 
-.cc-magnet-spark-flow-bottom {
+[data-mode="community"] .cc-magnet-spark-flow-bottom {
     animation: magnetSparkFlowUp 1.1s linear infinite;
 }
 
@@ -1084,7 +1098,7 @@
 .fx-coding {
     --cc-pixel-on: var(--cc-mark);
     --cc-pixel-off: transparent;
-    --cc-pixel-grid: var(--ink);
+    --cc-pixel-grid: var(--muted);;
     --cc-punch: 70%;
     --cc-index-pad: 24px;
     --cc-index-size: 12px;

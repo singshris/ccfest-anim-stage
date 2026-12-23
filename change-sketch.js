@@ -55,6 +55,11 @@ function setup() {
 
   rollNudges();
   watchMode();
+  // p5 starts its loop the moment setup() returns, and this sketch is
+  // on screen for one mode out of ten. Parked here and woken in
+  // watchMode, so the other nine modes cost no frames at all — the
+  // guard at the top of draw() stays as a backstop.
+  if (monogramWrap.dataset.mode !== 'change') noLoop();
 }
 
 // 5-8px along one axis or the other, either direction. 
@@ -97,6 +102,9 @@ function watchMode() {
       modeEnteredAt = millis();
       rollNudges();   // a fresh scatter on every visit
       layerShift = [];   // and the lean starts from centred again
+      loop();   // state is fresh before the first frame runs
+    } else if (!nowChange && wasChange) {
+      noLoop();
     }
     wasChange = nowChange;
   });

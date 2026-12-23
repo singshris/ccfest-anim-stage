@@ -29,6 +29,7 @@
   let particles = [];
   let lastTime = null;
   let shooting = false;
+  let rafId = null;
 
   const aim = {
     left: { angle: 180, cx: 0, cy: 0, gapRadius: 0 },
@@ -178,12 +179,22 @@
     ctx.globalAlpha = 1;
   }
 
+  // The loop runs only while the mode is on screen. Nothing reschedules
+  // itself on the way out, so leaving the mode lets the page go quiet
+  // instead of burning a callback a frame behind the other nine.
+  function startLoop() {
+    if (rafId == null) rafId = requestAnimationFrame(render);
+  }
+
+  function stopLoop() {
+    if (rafId != null) cancelAnimationFrame(rafId);
+    rafId = null;
+    lastTime = null;
+  }
+
   function render(now) {
-    requestAnimationFrame(render);
-    if (!isCelebration()) {
-      lastTime = null;
-      return;
-    }
+    rafId = null;
+    if (!isCelebration()) { lastTime = null; return; }
 
     const dt = lastTime == null ? 0 : Math.min((now - lastTime) / 1000, 0.05);
     lastTime = now;
@@ -195,13 +206,18 @@
       fireFromGap('right', PARTICLES_PER_TICK);
     }
 
-    if (dt === 0) return;
-
-    particles = particles.filter(p => p.age < LIFETIME);
-    for (const p of particles) {
-      updateParticle(p, dt);
-      drawParticle(p);
+    // dt is 0 on the first frame of a visit: there is no elapsed time to
+    // advance anyone by yet, but the clear and the fire above still had
+    // to happen. The reschedule below is what keeps the loop alive.
+    if (dt > 0) {
+      particles = particles.filter(p => p.age < LIFETIME);
+      for (const p of particles) {
+        updateParticle(p, dt);
+        drawParticle(p);
+      }
     }
+
+    rafId = requestAnimationFrame(render);
   }
 
   function watchMode() {
@@ -211,8 +227,13 @@
       if (!nowCelebration) {
         shooting = false;
         clearAim();
+        stopLoop();
+        // Wipe the last frame on the way out, so a return to the mode
+        // doesn't flash the confetti that was in the air when you left.
+        if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
       } else if (!wasCelebration) {
         demoFire();
+        startLoop();
       }
       wasCelebration = nowCelebration;
     });
@@ -240,7 +261,7 @@
     document.addEventListener('touchend', handleUp);
 
     watchMode();
-    requestAnimationFrame(render);
+    if (isCelebration()) startLoop();
   }
 
   setup();
