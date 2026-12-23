@@ -93,12 +93,7 @@
     monogramWrap.dataset.mode = mode;
     // Mirrored onto .anim-stage-main too for creative commons
     if (stageMain) stageMain.dataset.mode = mode;
-    // And onto .anim-stage: .cc-text lives there now (a sibling of
-    // .anim-stage-main, not a descendant of it or #monogramWrap), so its
-    // [data-mode="…"] .cc-text-* rules need this ancestor to carry it too.
     if (stage) stage.dataset.mode = mode;
-    // Full reset of the collision palette: without the attribute the
-    // :root defaults apply again, so no mode inherits another's colours.
     if (stage) delete stage.dataset.ccTheme;
     if (labelRight) labelRight.textContent = label;
     applyCopy(mode);

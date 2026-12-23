@@ -194,7 +194,7 @@
 .anim-stage {
   --mono-w: min(1200px, 80vmin, 90vw);
   position: relative;
-  height: 100dvh;
+  height: 90dvh;
   width: 100vw;
   min-height: 480px;
   overflow: hidden;
@@ -341,38 +341,113 @@
     transition: fill 0.3s ease, stroke 0.3s ease, opacity 0.3s ease;
 }
 
-/* Oversized ghost lettering behind the monogram. */
-.cc-text {
+.cc-wash {
     position: absolute;
     top: 0;
-    padding: 4% 0;
-    left: -0.15em;
-    height: max-content;
+    left: -4.17%;   
+    height: 100%;
     font-family: Anybody, sans-serif;
-    font-weight: 356;
-    font-stretch: 150%;
     display: flex;
     flex-direction: column;
-    justify-content: flex-start;
-    font-size: 35vw;
-    line-height: 0.75;
+    justify-content: center;
+    gap: 0.05em;
+    --fs: 600;
+    font-size: calc(var(--fs) * 1px);
+    line-height: 0.7;
     white-space: nowrap;
     color: var(--cc-wash);
     z-index: -1;
     pointer-events: none;
     -webkit-user-select: none;
     user-select: none;
+
+    --vw: tan(atan2(100vw, 1px));
+    --vw2: calc(var(--vw) * var(--vw));
+    --wdth: clamp(50,  67.708404 - 0.007426862 * var(--vw) + 0.0000318572 * var(--vw2), 150);
+    --wght: clamp(100, 103.404872 + 0.102940111 * var(--vw) + 0.0000250218 * var(--vw2), 900);
+
+    font-stretch: calc(var(--wdth) * 1%);
+    font-weight: var(--wght);
 }
 
-/* One anchored to each edge, so they frame the monogram instead of
-   stacking on top of each other (both inherit no top/bottom of their own). */
-.cc-text-top {
-    margin-top: 1.2rem;
-    letter-spacing: -13%;
+@media (min-width: 1990px) { .cc-wash { --fs: 720; } }
+@media (min-width: 2460px) { .cc-wash { --fs: 880; } }
+@media (min-width: 3060px) { .cc-wash { --fs: 965; } }
+
+/* Both lines sit flush to the same left edge and run taut to their own
+   --bleed, the share of the window they span: 115% for FEST, 109.59%
+   for 2026, straight off the comps, both opening to 121.52% by 576.
+
+   --fill is that same target measured in em. It used to be a constant,
+   because a 35vw em and a 115vw line were both the window times
+   something. Now the em is a fixed number of pixels, so the division
+   has to happen for real.
+
+   Divided by 4, not 3. Figma tracks between glyphs; browsers put a
+   gap after the last one as well, so the same design needs a slightly
+   smaller number here than the comp lists.
+
+   em, not %. A percentage letter-spacing resolves against font-size,
+   so `* 1%` would be the same number a hundred times smaller - near
+   enough no tracking at all, and both lines overrun by about a third.
+
+   --track is the by-eye correction on top, in em, and each line gets
+   its own. It has to: the formula only knows the whole word's advance,
+   not that F E S T are four different widths while 2 0 2 6 are all
+   the same, so one number cannot sit right on both. Negative presses
+   the letters together. The cost is that the line comes in short of
+   its --bleed by 4 x --track, so keep these small. */
+/* Why the block read top-heavy: a line box is not the letters. This
+   face reserves 0.24em under the baseline for descenders and neither
+   FEST nor 2026 has one - their ink stops 0.004em below it. Add
+   line-height 0.75, shorter than the 1.035em content box, and the
+   glyphs spill out of the box at both ends. So the boxes were being
+   distributed perfectly evenly while the ink inside them sat 0.0594em
+   high: FEST's cap clipped off the top, an empty band under 2026.
+   That figure is independent of line-height - it cancels.
+
+   text-box trims each box to the ink that is really there, cap height
+   down to baseline, so centring the boxes centres what you can see. */
+.cc-wash-top,
+.cc-wash-bottom {
+    text-box: trim-both cap alphabetic;
+    --fill: calc(var(--bleed) * var(--vw) / var(--fs));
+    --track: 0;
+    letter-spacing: calc(((var(--fill) - var(--adv)) / 4 + var(--track)) * 1em);
 }
 
-.cc-text-bottom {
-    letter-spacing: -8%;
+.cc-wash-top {
+    --track: -0.0215;   /* lands -0.13em at 1728 */
+    --bleed: clamp(1.15, 1.2152 - 0.0000951825 * (var(--vw) - 576), 1.2152);
+    --adv: calc(-1.503064 + 0.0340326 * var(--wdth) + 0.00143252 * var(--wght)
+                - 0.0000068533 * var(--wdth) * var(--wght));
+}
+
+.cc-wash-bottom {
+    --track: -0.0418;   /* lands -0.08em at 1728 */
+    --bleed: clamp(1.0959, 1.2152 - 0.00017416 * (var(--vw) - 576), 1.2152);
+    --adv: calc(-1.146858 + 0.0267878 * var(--wdth) + 0.00152143 * var(--wght)
+                - 0.0000019439 * var(--wdth) * var(--wght));
+}
+
+/* Firefox has no text-box yet. Nothing is trimmed there, so the boxes
+   are the full 0.75em again and want no gap - and the ink sits that
+   same 0.0594em high, which is a straight nudge down. */
+@supports not (text-box: trim-both cap alphabetic) {
+    .cc-wash {
+        gap: 0;
+        translate: 0 0.0594em;
+    }
+}
+
+@media (min-aspect-ratio: 2 / 1) {
+    .cc-wash {
+        justify-content: center;
+    }
+
+    .cc-wash-bottom {
+        display: none;
+    }
 }
 
 .fx-layer {

@@ -531,11 +531,6 @@ html:not(.js) .anim-stage * { animation-play-state: paused !important; transitio
  /* Interactive */
  .anim-stage { min-height: 540px; height: 540px; }
  .stage-intro-more { display: none; }
- /* Too narrow for the labels inside the C gaps, so each sits just under its C, centred on it.
-    The offsets are the C centres from her monogram artwork, as fractions of --mono-w. */
- .cc-text { top: calc(50% + .2882 * var(--mono-w) + .5rem); bottom: auto; transform: translateX(-50%); text-align: center; font-size: 14px; }
- .cc-text-left { left: calc(50% - .2118 * var(--mono-w)); }
- .cc-text-right { left: calc(50% + .2974 * var(--mono-w)); right: auto; }
 }
 
 /* --- 10. Reduced motion -------------------------------------------------- */
